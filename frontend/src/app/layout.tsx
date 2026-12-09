@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "今日の天気",
-  description: "天気と服装のアドバイス",
+  title: "MONO FIT.",
+  description: "天気と予定に合わせたファッション提案",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
