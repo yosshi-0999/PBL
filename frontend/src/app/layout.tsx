@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "MONO FIT.",
-  description: "天気と予定に合わせたファッション提案",
+  description: "天気と予定に合わせてコーデを提案するアプリ",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

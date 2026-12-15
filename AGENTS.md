@@ -26,6 +26,7 @@ AIは作業を始める前に、必ずこのファイルと「[参照ドキュ�
 | `README.md` | 機能・画面の一覧、開発環境の起動方法、よく使うコマンド |
 | `docs/spec.md` | 仕様書（機能要件・各機能の詳細・ページ構成・決定事項・未決事項） |
 | `docs/database-design.md` | 現行のデータベース設計。DB に関する判断はこれが正 |
+| `docs/scoring.md` | コーデ提案の点数計算のしくみ（相性表の使い方・計算例） |
 
 - 作業の予定と未決事項の議論 → GitHub の issue
 - 変更の記録 → PR の説明と git の履歴
@@ -98,14 +99,16 @@ Node.js は 24 以上が必要です（`.nvmrc` 参照）。
 | 依存パッケージのインストール | `npm install` | ルートで1回実行すれば両方のワークスペースに入る |
 | バックエンドの開発サーバー | `npm run dev:backend` | `node --watch` でファイル変更時に自動再起動 |
 | バックエンドの起動 | `npm run start:backend` | |
+| テスト | `npm test` | バックエンドのテストを Node.js 標準の `node --test` で実行する。テストは `backend/test/*.test.js` |
 
-> **未整備：** フロントエンド（Next.js）、テスト、整形（lint）のコマンドはまだありません。追加したらこの表と `README.md` を更新してください。
+> **未整備：** フロントエンド（Next.js）、整形（lint）のコマンドはまだ表に載せていません。追加したらこの表と `README.md` を更新してください。
 
 ---
 
 ## ブランチ・PR（推奨。チームで変更可）
 
 - 作業は issue ごとにブランチを切る（例：`feature/12-clothes-register`）
+- 作業開始前に feature ブランチで共有ブランチの更新を取得する（`git fetch origin` の後に `git merge origin/develop`）。Git のリモート更新は自動でローカル画面に反映されないため、取り込み後に開発サーバーで確認する
 - PR の説明に変更点・確認方法を書き、`Closes #番号` で issue と紐付ける
 - PR は `develop` に向けて出す。`main` には `develop` からまとめて入れる
 - 1つの PR で扱う内容は小さく保つ

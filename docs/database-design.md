@@ -12,6 +12,16 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 
 実行したら `backend/.env` に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` を設定する（`backend/.env.example` 参照）。
 
+## ユーザーとログイン
+
+ユーザーは Supabase Auth（Supabase の認証機能）で管理し、自前の users テーブルは作らない。
+
+- メールアドレスとパスワードで登録・ログインする。パスワードは Supabase がハッシュ化して `auth.users` に保存する。
+- ユーザーごとのデータを持つテーブルは、`user_id uuid` を `auth.users.id` に紐付け、RLS で `auth.uid() = user_id` の行だけを本人に見せる（`tags` の独自タグと同じ形）。
+- 開発中はダッシュボードの **Authentication → Sign In / Providers → Email** で「Confirm email」をオフにしておく（登録後すぐログインできる）。本番前にオンにするかは未決。
+- フロントエンドは `frontend/.env.local` に `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` を設定する（`frontend/.env.example` 参照。値は `backend/.env` と同じ）。
+- バックエンドでログイン必須の API を作るときは `requireAuth`（`backend/src/middleware/auth.js`）を付ける。`Authorization: Bearer <アクセストークン>` を確かめ、`req.user` と、本人として DB を読み書きする `req.supabase` を用意する。
+
 ## タグと相性表のしくみ
 
 1. **準備（最初に1回）**：タグの一覧を `tags` に登録し、「場面タグ × 服タグ」の相性点 α を `tag_compat` に入れる。
