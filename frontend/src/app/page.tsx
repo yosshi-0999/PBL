@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { ApiError, getMe, getTags } from "@/lib/api";
 import { logout } from "@/lib/auth/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,6 +26,11 @@ export default function Home() {
         <Suspense fallback={<p className="text-[#a6a7ac]">読み込み中…</p>}>
           <Greeting />
         </Suspense>
+
+        {/* バックエンドにログイン中のユーザーとして接続できているかを確かめる */}
+        <Suspense fallback={<p className="mt-6 text-[#a6a7ac]">バックエンドに接続中…</p>}>
+          <BackendStatus />
+        </Suspense>
       </div>
     </main>
   );
@@ -43,6 +49,40 @@ async function Greeting() {
       <div className="text-xs tracking-[0.2em] text-[#a6a7ac]">YOUR DAILY STYLE</div>
       <h1 className="mt-2 text-2xl font-semibold">ようこそ</h1>
       <p className="mt-3 text-[#d1d2d5]">{user.email} でログインしています。</p>
+    </section>
+  );
+}
+
+// バックエンドから、ログイン中のユーザーと使えるタグを読む。失敗したら画面に出すメッセージを返す。
+async function loadBackendStatus() {
+  try {
+    const [{ user }, { tags }] = await Promise.all([getMe(), getTags()]);
+    return { ok: true as const, email: user.email, tagCount: tags.length, customCount: tags.filter((t) => t.is_custom).length };
+  } catch (error) {
+    const message =
+      error instanceof ApiError
+        ? error.message
+        : "バックエンドにつながりません。npm run dev:backend で起動しているか確認してください";
+    return { ok: false as const, message };
+  }
+}
+
+async function BackendStatus() {
+  const status = await loadBackendStatus();
+
+  return (
+    <section className="mt-6 rounded-[14px] border border-[#303135] bg-[#18191b] p-7">
+      <div className="text-xs tracking-[0.2em] text-[#a6a7ac]">BACKEND</div>
+      {status.ok ? (
+        <>
+          <p className="mt-3 text-[#d1d2d5]">{status.email} としてバックエンドに接続しています。</p>
+          <p className="mt-1 text-sm text-[#a6a7ac]">
+            使えるタグ：{status.tagCount} 件（うち自分のタグ {status.customCount} 件）
+          </p>
+        </>
+      ) : (
+        <p className="mt-3 text-[#f0a0a0]">{status.message}</p>
+      )}
     </section>
   );
 }

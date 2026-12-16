@@ -99,9 +99,12 @@ Node.js は 24 以上が必要です（`.nvmrc` 参照）。
 | 依存パッケージのインストール | `npm install` | ルートで1回実行すれば両方のワークスペースに入る |
 | バックエンドの開発サーバー | `npm run dev:backend` | `node --watch` でファイル変更時に自動再起動 |
 | バックエンドの起動 | `npm run start:backend` | |
+| フロントエンドの開発サーバー | `npm run dev:frontend` | `http://localhost:3000` で開く。バックエンドも起動しておく |
+| フロントエンドのビルド | `npm run build:frontend` | 型チェックも行う |
+| 整形チェック（lint） | `npm run lint` | フロントエンドの ESLint |
 | テスト | `npm test` | バックエンドのテストを Node.js 標準の `node --test` で実行する。テストは `backend/test/*.test.js` |
 
-> **未整備：** フロントエンド（Next.js）、整形（lint）のコマンドはまだ表に載せていません。追加したらこの表と `README.md` を更新してください。
+> 起動までの手順（環境変数・Supabase の設定）は `README.md` を参照。
 
 ---
 
