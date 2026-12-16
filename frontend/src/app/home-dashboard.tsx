@@ -11,7 +11,6 @@ type WeatherData = {
     temperature_2m_max: number[];
     temperature_2m_min: number[];
     precipitation_probability_max: number[];
-    weather_code: number[];
   };
 };
 
@@ -35,19 +34,24 @@ function getAdvice(temperature: number) {
 export default function HomeDashboard({ accountControl }: { accountControl: ReactNode }) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [error, setError] = useState('');
-  const date = new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-    timeZone: 'Asia/Tokyo',
-  }).format(new Date());
+  const [date, setDate] = useState('');
 
   useEffect(() => {
+    const updateDate = () => {
+      setDate(new Intl.DateTimeFormat('ja-JP', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+        timeZone: 'Asia/Tokyo',
+      }).format(new Date()));
+    };
+    updateDate();
+    const dateTimer = window.setInterval(updateDate, 60_000);
     const controller = new AbortController();
 
     fetch(
-      'https://api.open-meteo.com/v1/forecast?latitude=33.69&longitude=130.43&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=2&timezone=Asia%2FTokyo',
+      'https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo',
       { signal: controller.signal },
     )
       .then((response) => {
@@ -61,14 +65,14 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
         }
       });
 
-    return () => controller.abort();
+      return () => {
+        window.clearInterval(dateTimer);
+        controller.abort();
+      };
   }, []);
 
   const temperature = weather?.current.temperature_2m;
   const today = weather ? getWeather(weather.current.weather_code) : null;
-  const tomorrow = weather
-    ? getWeather(weather.daily.weather_code?.[1] ?? weather.daily.weather_code[0])
-    : null;
 
   return (
     <div className="app-shell">
@@ -136,23 +140,6 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
                     </div>
                   </div>
 
-                  <div className="tomorrow-weather">
-                    <h3>明日の天気</h3>
-                    <div>
-                      <span className="tomorrow-icon" aria-label={tomorrow?.text}>{tomorrow?.icon}</span>
-                      <div>
-                        <strong>{tomorrow?.text}</strong>
-                        <p>
-                          最高 {weather.daily.temperature_2m_max[1]}° /
-                          最低 {weather.daily.temperature_2m_min[1]}°
-                        </p>
-                      </div>
-                      <div className="rain-chance">
-                        <strong>{weather.daily.precipitation_probability_max[1]}%</strong>
-                        <small>降水確率</small>
-                      </div>
-                    </div>
-                  </div>
                 </>
               )}
             </section>

@@ -41,16 +41,6 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .weather-advice > span { font-size:27px; }
 .weather-advice strong { display:block; font-size:13px; margin-bottom:4px; }
 .weather-advice p { margin:0; color:var(--muted); font-size:12px; }
-.tomorrow-weather { border-top:1px solid var(--line); padding-top:16px; margin-top:2px; }
-.tomorrow-weather h3 { margin:0 0 12px; font-size:14px; }
-.tomorrow-weather > div { display:flex; align-items:center; gap:15px; background:#292929; border-radius:12px; padding:15px 20px; }
-.tomorrow-icon { font-size:45px; }
-.tomorrow-weather > div > div:nth-child(2) { flex:1; }
-.tomorrow-weather > div > div:nth-child(2) strong { display:block; margin-bottom:5px; }
-.tomorrow-weather > div > div:nth-child(2) p { margin:0; color:var(--muted); font-size:12px; }
-.rain-chance { text-align:right; }
-.rain-chance strong { display:block; font-size:20px; }
-.rain-chance small { color:var(--muted); }
 .weather-message { min-height:120px; display:flex; align-items:center; color:var(--muted); }
 .outfit-feature { display:grid; grid-template-columns:minmax(220px,.9fr) minmax(0,1fr); gap:25px; }
 .outfit-image { min-height:345px; border-radius:9px; background-image:url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=85"); background-size:cover; background-position:center; }

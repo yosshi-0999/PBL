@@ -50,6 +50,7 @@ h1{font-size:29px;line-height:1.25;margin:0 0 8px;font-weight:650;letter-spacing
 .weather-advice{border-top:1px solid var(--line);padding:16px 4px 0;display:flex;align-items:center;gap:15px}
 .advice-icon{font-size:27px}
 .weather-advice strong{display:block;font-size:13px;margin-bottom:4px}
+.weather-status{margin:0;padding:16px 4px;color:var(--muted);font-size:12px}
 .outfit-feature{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(0,1fr);gap:25px}
 .feature-img{width:100%;height:345px;object-fit:cover;border-radius:9px;background:#292a2c}
 .feature-title{font-size:19px;letter-spacing:.03em;margin:5px 0 9px}
@@ -267,7 +268,7 @@ img{max-width:100%;}
 </aside>
 <main class="main">
 <header class="topbar">
- <div><div class="eyebrow" id="header-eyebrow">MONO FIT. / YOUR DAILY STYLE</div><h1 id="page-title">おはようございます</h1><div class="page-subtitle" id="page-subtitle">2026年10月21日 水曜日 — 今日も、自分らしいスタイルで。</div></div>
+ <div><div class="eyebrow" id="header-eyebrow">MONO FIT. / YOUR DAILY STYLE</div><h1 id="page-title">おはようございます</h1><div class="page-subtitle" id="page-subtitle">日付を読み込み中...</div></div>
  <button type="button" class="profile-button" data-page="profile" aria-label="プロフィール">♙</button>
 </header>
 
@@ -277,8 +278,11 @@ img{max-width:100%;}
   <div class="stack">
    <section class="card">
     <div class="card-head"><span class="ico">☼</span>今日の天気 <span class="head-action">FUKUOKA, JP</span></div>
-    <div class="weather-main"><div class="weather-symbol">☁</div><div class="vline"></div><div class="weather-info"><div class="small">📍 福岡市</div><div class="temp-row"><div class="temp">18°C</div><div class="small muted">最高 20° / 最低 12°</div></div><div class="small muted">くもり　・　降水確率 30%</div></div></div>
-    <div class="weather-advice"><div class="advice-icon">♧</div><div><strong>服装のアドバイス</strong><span class="small muted">薄手のアウターがちょうどいい一日。</span></div></div>
+    <div id="weatherStatus" class="weather-status" role="status">天気情報を取得中...</div>
+    <div id="weatherContent" hidden>
+     <div class="weather-main"><div class="weather-symbol" id="weatherIcon" aria-label="今日の天気"></div><div class="vline"></div><div class="weather-info"><div class="small">📍 福岡市</div><div class="temp-row"><div class="temp" id="currentTemperature">--°C</div><div class="small muted">最高 <span id="todayHigh">--</span>° / 最低 <span id="todayLow">--</span>°</div></div><div class="small muted"><span id="todayDescription">--</span>　・　降水確率 <span id="todayRain">--</span>%</div></div></div>
+     <div class="weather-advice"><div class="advice-icon">♧</div><div><strong>服装のアドバイス</strong><span class="small muted" id="clothingAdvice"></span></div></div>
+    </div>
    </section>
    <section class="card">
     <div class="card-head"><span class="ico">♧</span>今日のコーディネート <span class="head-action">DAILY LOOK / 01</span></div>
@@ -438,8 +442,54 @@ img{max-width:100%;}
 </main>
 </div>
 <script>
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo";
+function weatherLabel(code) {
+ if (code === 0) return {text:"快晴",icon:"☀"};
+ if (code <= 3) return {text:"くもり",icon:"☁"};
+ if (code <= 48) return {text:"霧",icon:"≋"};
+ if (code <= 67 || (code >= 80 && code <= 82)) return {text:"雨",icon:"☂"};
+ if (code >= 71 && code <= 77) return {text:"雪",icon:"❄"};
+ if (code >= 95) return {text:"雷雨",icon:"ϟ"};
+ return {text:"くもり",icon:"☁"};
+}
+function clothingAdvice(temperature) {
+ if (temperature >= 25) return "半袖など涼しい服装がおすすめ。";
+ if (temperature >= 20) return "薄手の長袖がおすすめ。";
+ if (temperature < 15) return "厚手のアウターがおすすめ。";
+ return "長袖の服がおすすめ。";
+}
+async function loadWeather() {
+ const status = document.getElementById("weatherStatus");
+ try {
+  const response = await fetch(WEATHER_URL);
+  if (!response.ok) throw new Error("天気情報を取得できませんでした。");
+  const data = await response.json();
+  const today = weatherLabel(data.current.weather_code);
+  document.getElementById("weatherIcon").textContent = today.icon;
+  document.getElementById("currentTemperature").textContent = `${data.current.temperature_2m}°C`;
+  document.getElementById("todayHigh").textContent = data.daily.temperature_2m_max[0];
+  document.getElementById("todayLow").textContent = data.daily.temperature_2m_min[0];
+  document.getElementById("todayDescription").textContent = today.text;
+  document.getElementById("todayRain").textContent = data.daily.precipitation_probability_max[0];
+  document.getElementById("clothingAdvice").textContent = clothingAdvice(data.current.temperature_2m);
+  status.hidden = true;
+  document.getElementById("weatherContent").hidden = false;
+ } catch (error) {
+  status.textContent = error instanceof Error ? error.message : "天気情報の取得に失敗しました。";
+  status.setAttribute("role", "alert");
+ }
+}
+loadWeather();
+
+function homeSubtitle(){
+ const now=new Date();
+ const date=new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tokyo"}).format(now);
+ const weekday=new Intl.DateTimeFormat("ja-JP",{weekday:"long",timeZone:"Asia/Tokyo"}).format(now);
+ return `${date} ${weekday} — 今日も、自分らしいスタイルで。`;
+}
+document.getElementById('page-subtitle').textContent=homeSubtitle();
 const meta={
- home:["おはようございます","2026年10月21日 水曜日 — 今日も、自分らしいスタイルで。","HOME / DAILY DASHBOARD"],
+ home:["おはようございます",homeSubtitle(),"HOME / DAILY DASHBOARD"],
  schedule:["予定・タスク","予定を整理して、毎日に少しの余裕を。","SCHEDULE / PLAN YOUR DAY"],
  outfits:["コーディネート","気温と気分に合わせて、自分らしい一着を。","OUTFITS / THE DAILY EDIT"],
  closet:["クローゼット","手持ちの服を整理して、新しい組み合わせを見つける。","CLOSET / YOUR WARDROBE"],
@@ -450,10 +500,15 @@ function showPage(name){
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name && b.classList.contains('nav-item')));
  const m=meta[name]||meta.home;
  document.getElementById('page-title').textContent=m[0];
- document.getElementById('page-subtitle').textContent=m[1];
+ document.getElementById('page-subtitle').textContent=name==='home'?homeSubtitle():m[1];
  document.getElementById('header-eyebrow').textContent='MONO FIT. / '+m[2];
  window.scrollTo({top:0,behavior:'smooth'});
 }
+setInterval(function(){
+ if(document.getElementById('page-home').classList.contains('active')){
+  document.getElementById('page-subtitle').textContent=homeSubtitle();
+ }
+},60000);
 // スマホでも確実に反応するよう、メニュー操作をイベント委譲で処理
  document.addEventListener('click', function(event) {
    const trigger = event.target.closest('[data-page]');
