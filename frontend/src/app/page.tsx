@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { ApiError, getMe, getTags } from "@/lib/api";
 import { logout } from "@/lib/auth/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,8 @@ export default function Home() {
 }
 
 async function Greeting() {
+  // ログイン情報の確認には現在時刻（トークンの期限）を使うので、リクエストのたびに実行する
+  await connection();
   const supabase = await createClient();
   // getUser() は Supabase に問い合わせてユーザーを確認するので、Cookie の改ざんに強い
   const {
@@ -55,6 +58,7 @@ async function Greeting() {
 
 // バックエンドから、ログイン中のユーザーと使えるタグを読む。失敗したら画面に出すメッセージを返す。
 async function loadBackendStatus() {
+  await connection(); // Greeting と同じく、リクエストのたびに実行する
   try {
     const [{ user }, { tags }] = await Promise.all([getMe(), getTags()]);
     return { ok: true as const, email: user.email, tagCount: tags.length, customCount: tags.filter((t) => t.is_custom).length };
