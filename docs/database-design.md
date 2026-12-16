@@ -21,6 +21,8 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 - 開発中はダッシュボードの **Authentication → Sign In / Providers → Email** で「Confirm email」をオフにしておく（登録後すぐログインできる）。本番前にオンにするかは未決。
 - フロントエンドは `frontend/.env.local` に `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` を設定する（`frontend/.env.example` 参照。値は `backend/.env` と同じ）。
 - バックエンドでログイン必須の API を作るときは `requireAuth`（`backend/src/middleware/auth.js`）を付ける。`Authorization: Bearer <アクセストークン>` を確かめ、`req.user` と、本人として DB を読み書きする `req.supabase` を用意する。
+- ログインしていなくても使えるが、ログイン中なら本人のデータも返したい API には `optionalAuth` を付ける（例：`GET /api/tags` はログイン中ならシステムタグと本人の独自タグを返す）。トークンが無効なら 401 を返す。
+- フロントエンド（Next.js）からバックエンドを呼ぶときは `backendFetch`（`frontend/src/lib/api.ts`）を使う。ログイン中ならアクセストークンを自動で付ける。
 
 ## タグと相性表のしくみ
 
