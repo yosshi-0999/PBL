@@ -111,6 +111,7 @@ Node.js は 24 以上が必要です（`.nvmrc` 参照）。
 ## ブランチ・PR（推奨。チームで変更可）
 
 - 作業は issue ごとにブランチを切る（例：`feature/12-clothes-register`）
+- 作業開始前に feature ブランチで共有ブランチの更新を取得する（`git fetch origin` の後に `git merge origin/develop`）。Git のリモート更新は自動でローカル画面に反映されないため、取り込み後に開発サーバーで確認する
 - PR の説明に変更点・確認方法を書き、`Closes #番号` で issue と紐付ける
 - PR は `develop` に向けて出す。`main` には `develop` からまとめて入れる
 - 1つの PR で扱う内容は小さく保つ

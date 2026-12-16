@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f2ed">
+<title>MONO FIT. | UI一覧</title>
+<style>
+:root{color-scheme:light;--ink:#222320;--muted:#77786f;--line:#e4e1da;--paper:#f4f2ed;--olive:#777c68}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}
+header{padding:36px clamp(18px,5vw,72px) 28px;border-bottom:1px solid var(--line);background:#faf9f6}
+.brand{font-size:12px;letter-spacing:.2em;color:var(--olive);font-weight:700}
+h1{margin:12px 0 8px;font-size:clamp(26px,4vw,42px);letter-spacing:-.04em}
+header p{margin:0;color:var(--muted);line-height:1.7}
+main{padding:24px clamp(14px,3vw,40px) 52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1600px;margin:auto}
+article{min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 8px 28px rgba(34,35,32,.045)}
+.heading{display:flex;align-items:baseline;gap:12px;padding:15px 18px}
+h2{font-size:16px;margin:0}.heading span{font-size:10px;color:#929187;letter-spacing:.12em}
+iframe{display:block;width:100%;height:720px;border:0;border-top:1px solid var(--line);background:#f4f2ed}
+article:first-child{grid-column:1/-1}article:first-child iframe{height:820px}
+@media(max-width:760px){header{padding-top:24px}main{grid-template-columns:1fr;gap:13px}article:first-child{grid-column:auto}iframe,article:first-child iframe{height:690px}}
+</style>
+</head>
+<body>
+<header><div class="brand">MONO FIT. / DESIGN PREVIEW</div><h1>画面一覧</h1><p>ホームからプロフィールまで、アプリの各画面をまとめて確認できます。各画面内のナビゲーションも操作できます。</p></header>
+<main>
+<article><div class="heading"><h2>ホーム</h2><span>HOME / DAILY DASHBOARD</span></div><iframe title="ホーム画面" src="./index.html?page=home"></iframe></article>
+<article><div class="heading"><h2>予定・タスク</h2><span>SCHEDULE / PLAN YOUR DAY</span></div><iframe title="予定・タスク画面" src="./index.html?page=schedule"></iframe></article>
+<article><div class="heading"><h2>コーデ</h2><span>OUTFITS / THE DAILY EDIT</span></div><iframe title="コーデ画面" src="./index.html?page=outfits"></iframe></article>
+<article><div class="heading"><h2>クローゼット</h2><span>CLOSET / YOUR WARDROBE</span></div><iframe title="クローゼット画面" src="./index.html?page=closet"></iframe></article>
+<article><div class="heading"><h2>プロフィール</h2><span>PROFILE / YOUR STYLE</span></div><iframe title="プロフィール画面" src="./index.html?page=profile"></iframe></article>
+</main>
+</body>
+</html>

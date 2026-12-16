@@ -51,7 +51,7 @@ npm run dev:backend   # http://localhost:4000
 npm run dev:frontend  # http://localhost:3000
 ```
 
-`http://localhost:3000` を開くとログイン画面に移動する。新規登録してログインすると、ホームに「バックエンドに接続しています」と表示される。
+`http://localhost:3000` を開くとログイン画面に移動する。新規登録してログインすると、ホームが表示される。
 
 ## よく使うコマンド
 
