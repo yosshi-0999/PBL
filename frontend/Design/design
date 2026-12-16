@@ -6,8 +6,8 @@
 <title>MONO FIT. | Fashion × Schedule × Weather</title>
 <style>
 :root{
- --bg:#101112;--sidebar:#121314;--panel:#18191b;--panel2:#202124;--line:#303135;
- --text:#f3f3f4;--muted:#a6a7ac;--soft:#d1d2d5;--accent:#e9e9eb;--radius:14px;
+ --bg:#f4f2ed;--sidebar:#faf9f6;--panel:#fff;--panel2:#f5f4f0;--line:#e4e1da;
+ --text:#222320;--muted:#77786f;--soft:#45463f;--accent:#34372f;--radius:16px;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;font-size:14px}
@@ -50,6 +50,7 @@ h1{font-size:29px;line-height:1.25;margin:0 0 8px;font-weight:650;letter-spacing
 .weather-advice{border-top:1px solid var(--line);padding:16px 4px 0;display:flex;align-items:center;gap:15px}
 .advice-icon{font-size:27px}
 .weather-advice strong{display:block;font-size:13px;margin-bottom:4px}
+.weather-status{margin:0;padding:16px 4px;color:var(--muted);font-size:12px}
 .outfit-feature{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(0,1fr);gap:25px}
 .feature-img{width:100%;height:345px;object-fit:cover;border-radius:9px;background:#292a2c}
 .feature-title{font-size:19px;letter-spacing:.03em;margin:5px 0 9px}
@@ -250,6 +251,117 @@ img{max-width:100%;}
 .dynamic-list{display:grid;gap:0}.dynamic-empty{padding:16px 0;color:var(--muted);font-size:12px}.entry-form{margin:0 0 18px}.entry-form[hidden]{display:none}.form-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.dynamic-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);min-width:0}.dynamic-row:first-child{border-top:0}.dynamic-main{flex:1;min-width:0}.dynamic-main strong{display:block;font-size:13px;overflow-wrap:anywhere}.dynamic-main small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}.row-actions{display:flex;gap:6px;flex-shrink:0}.mini-action{border:1px solid #45464b;background:transparent;border-radius:18px;padding:7px 10px;font-size:11px}.task-toggle{width:30px;height:30px;border:1px solid #777980;border-radius:50%;background:transparent;display:grid;place-items:center;flex-shrink:0;padding:0}.task-toggle[aria-pressed="true"]{background:#e2e2e5;color:#17181a;border-color:#e2e2e5}.dynamic-row.is-done .dynamic-main strong{text-decoration:line-through;color:#929398}.priority-high{color:#f0c4c4!important}
 @media(max-width:760px){.dynamic-row{align-items:flex-start;flex-wrap:wrap}.row-actions{margin-left:42px}.form-actions .chip{min-height:42px}.entry-form input,.entry-form select{min-height:44px}}
 
+/* Editorial refresh: warm paper, restrained monochrome and clearer hierarchy. */
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--text);letter-spacing:.005em}
+.sidebar{background:var(--sidebar);border-color:var(--line);padding:34px 18px 24px}
+.brand{font-size:24px;letter-spacing:.11em;color:var(--ink)}
+.tagline{color:#8b8a81;letter-spacing:.12em;font-size:9px;padding-bottom:38px}
+.nav{gap:5px}
+.nav button{color:#77786f;border-radius:10px;padding:12px 13px;transition:background .2s,color .2s,transform .2s}
+.nav button:hover{background:#efeee9;color:var(--ink);transform:translateX(2px)}
+.nav button.active{background:var(--ink);color:#fff}
+.nav-icon{font-size:18px}
+.side-bottom{border-color:var(--line);color:#77786f}
+.side-bottom span{color:#a4a297}
+.main{padding-top:38px;padding-bottom:60px}
+.topbar{align-items:flex-start;margin-bottom:32px}
+.eyebrow{color:#8b8a81;letter-spacing:.22em;font-size:9px}
+h1{font-size:32px;font-weight:600;letter-spacing:-.035em;color:var(--ink)}
+.page-subtitle{color:#77786f;line-height:1.7}
+.profile-button{background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,background .2s}
+.profile-button:hover{transform:translateY(-2px);background:#fff}
+.card,.look-card,.item-card{background:var(--panel);border-color:var(--line);box-shadow:var(--shadow)}
+.card{padding:24px 25px;border-radius:var(--radius)}
+.card-head{color:var(--ink);font-size:15px;letter-spacing:-.01em}
+.card-head .ico{color:var(--olive)}
+.head-action{color:#77786f}
+.weather-main{padding-bottom:20px}
+.weather-symbol{filter:none;color:#777c68}
+.vline,.divider{background:var(--line)}
+.temp{font-size:42px;color:var(--ink);letter-spacing:-.06em}
+.weather-advice{border-color:var(--line)}
+.advice-icon{color:var(--olive)}
+.outfit-feature{gap:28px;align-items:center}
+.feature-img{border-radius:12px;background:#eeece6}
+.feature-title{font-size:22px;letter-spacing:.09em;color:var(--ink)}
+.feature-sub,.bullets{color:#77786f;line-height:1.85}
+.bullets strong{color:var(--ink)}
+.pill{border-color:#dedbd3;color:#62635c;background:#faf9f6}
+.actions{margin-top:20px}
+.ghost-btn,.outline-btn,.mini-action,.delete-item{border-color:#d7d4cc;color:#55564f;background:transparent;transition:background .18s,color .18s,border-color .18s}
+.ghost-btn:hover,.outline-btn:hover,.mini-action:hover,.delete-item:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.heart{color:#777c68}
+.event-time,.week-time{color:#55564f}
+.timeline:before{background:#d7d4cc}
+.dot{background:var(--olive)}
+.task,.week-row,.preference,.setting-row{border-color:var(--line)}
+.check,.task-toggle{border-color:#aaa99f;color:var(--ink)}
+.check.checked,.task-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.task.done .task-name,.dynamic-row.is-done .dynamic-main strong{color:#99988e}
+.plus-row{border-color:var(--line);color:#65665e;transition:background .18s}
+.plus-row:hover{background:var(--panel2)}
+.stat{background:var(--panel2);border-color:var(--line);border-radius:12px}
+.stat-num{color:var(--ink);letter-spacing:-.04em}
+.stat-label{color:#838279}
+.progress-line{background:#e1dfd8}.progress-line span{background:var(--olive)}
+.section-title{margin-top:32px}
+.section-title h2{color:var(--ink);font-size:19px;letter-spacing:-.025em}
+.section-title p{color:#77786f;line-height:1.6}
+.chip{background:#fff;border-color:#dedbd3;color:#55564f;transition:all .18s}
+.chip:hover{border-color:#a5a598;background:#f5f4f0;color:var(--ink)}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.calendar-card{border-radius:14px}
+.day-head{color:#85847b}
+.day-cell{background:#faf9f6;border-color:#e9e7e0;color:#55564f;border-radius:10px;transition:background .15s,border-color .15s,transform .15s}
+.day-cell:hover{background:#efeee8;border-color:#c7c4b9;transform:translateY(-1px)}
+.day-cell.today{background:#efeee8;border-color:#a5a598;color:var(--ink)}
+.day-cell.selected{background:var(--ink);color:#fff;outline:0;border-color:var(--ink)}
+.day-cell .event-count{color:inherit;opacity:.72}
+.day-cell .event-tag{background:#efeee8;border-color:var(--olive);color:#55564f}
+.week-event{border-color:var(--olive)}
+.week-event strong{color:var(--ink)}
+.look-card,.item-card{border-radius:13px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.look-card:hover,.item-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(34,35,32,.09)}
+.look-card img,.item-img,.closet-item-image{background:#eeece6}
+.look-info,.item-info{color:var(--ink)}
+.look-meta,.item-detail{color:#77786f}
+.closet-stat{background:var(--panel2);border-color:var(--line);border-radius:12px}
+.closet-stat strong{color:var(--ink)}
+.color-dot{border-color:#aaa99f}
+.profile-avatar{background:#efeee8;border-color:#dedbd3;color:var(--olive)}
+.profile-name{color:var(--ink);letter-spacing:.04em}
+.swatch{border-color:#d0cec5}
+.fake-select{border-color:#dedbd3;color:#55564f;background:#faf9f6}
+.footer-note{color:#99988f;letter-spacing:.15em;font-size:9px}
+.entry-form input,.entry-form select,.form-field input,.form-field select,.outfit-select{background:#faf9f6;border-color:#dedbd3;color:var(--ink);border-radius:9px}
+.form-field input::placeholder{color:#aaa99f}
+.entry-form input:focus,.entry-form select:focus,.form-field input:focus,.form-field select:focus,.outfit-select:focus{outline:2px solid #a9aa9d;outline-offset:1px;border-color:#777c68}
+.dynamic-row{border-color:var(--line)}
+.dynamic-main strong{color:var(--ink)}
+.dynamic-main small{color:#77786f}
+.priority-high{color:#8b5047!important}
+.task-toggle[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tomorrow-card{background:#eae9e2;border-color:#e0ded5}
+.tomorrow-piece{background:#f8f7f3;border-color:#e0ded5}
+.tomorrow-piece img{background:#e8e6de}
+.tomorrow-placeholder,.empty-state{border-color:#dedbd3;color:#77786f;background:#faf9f6}
+.outfit-piece{background:#faf9f6;border-color:var(--line)}
+.outfit-piece div{color:var(--ink)}
+.nav button:focus-visible,button:focus-visible,.day-cell:focus-visible{outline:2px solid #777c68;outline-offset:3px}
+@media(max-width:760px){
+ .sidebar{background:rgba(250,249,246,.96);border-bottom-color:var(--line);box-shadow:0 5px 18px rgba(34,35,32,.05)}
+ .brand{font-size:19px}
+ .nav button.active{background:#222320}
+ .topbar{margin-bottom:23px}
+ .main{padding-top:19px}
+ h1{font-size:25px}
+ .card{box-shadow:0 5px 18px rgba(34,35,32,.035)}
+ .tomorrow-card{background:#eae9e2}
+}
+@media(max-width:450px){.card{padding:15px}.topbar{align-items:center}.weather-advice{gap:10px}.feature-title{font-size:20px}.stat-label{line-height:1.4}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -267,7 +379,7 @@ img{max-width:100%;}
 </aside>
 <main class="main">
 <header class="topbar">
- <div><div class="eyebrow" id="header-eyebrow">MONO FIT. / YOUR DAILY STYLE</div><h1 id="page-title">おはようございます</h1><div class="page-subtitle" id="page-subtitle">2026年10月21日 水曜日 — 今日も、自分らしいスタイルで。</div></div>
+ <div><div class="eyebrow" id="header-eyebrow">MONO FIT. / YOUR DAILY STYLE</div><h1 id="page-title">おはようございます</h1><div class="page-subtitle" id="page-subtitle">日付を読み込み中...</div></div>
  <button type="button" class="profile-button" data-page="profile" aria-label="プロフィール">♙</button>
 </header>
 
@@ -277,8 +389,11 @@ img{max-width:100%;}
   <div class="stack">
    <section class="card">
     <div class="card-head"><span class="ico">☼</span>今日の天気 <span class="head-action">FUKUOKA, JP</span></div>
-    <div class="weather-main"><div class="weather-symbol">☁</div><div class="vline"></div><div class="weather-info"><div class="small">📍 福岡市</div><div class="temp-row"><div class="temp">18°C</div><div class="small muted">最高 20° / 最低 12°</div></div><div class="small muted">くもり　・　降水確率 30%</div></div></div>
-    <div class="weather-advice"><div class="advice-icon">♧</div><div><strong>服装のアドバイス</strong><span class="small muted">薄手のアウターがちょうどいい一日。</span></div></div>
+    <div id="weatherStatus" class="weather-status" role="status">天気情報を取得中...</div>
+    <div id="weatherContent" hidden>
+     <div class="weather-main"><div class="weather-symbol" id="weatherIcon" aria-label="今日の天気"></div><div class="vline"></div><div class="weather-info"><div class="small">📍 福岡市</div><div class="temp-row"><div class="temp" id="currentTemperature">--°C</div><div class="small muted">最高 <span id="todayHigh">--</span>° / 最低 <span id="todayLow">--</span>°</div></div><div class="small muted"><span id="todayDescription">--</span>　・　降水確率 <span id="todayRain">--</span>%</div></div></div>
+     <div class="weather-advice"><div class="advice-icon">♧</div><div><strong>服装のアドバイス</strong><span class="small muted" id="clothingAdvice"></span></div></div>
+    </div>
    </section>
    <section class="card">
     <div class="card-head"><span class="ico">♧</span>今日のコーディネート <span class="head-action">DAILY LOOK / 01</span></div>
@@ -438,8 +553,54 @@ img{max-width:100%;}
 </main>
 </div>
 <script>
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo";
+function weatherLabel(code) {
+ if (code === 0) return {text:"快晴",icon:"☀"};
+ if (code <= 3) return {text:"くもり",icon:"☁"};
+ if (code <= 48) return {text:"霧",icon:"≋"};
+ if (code <= 67 || (code >= 80 && code <= 82)) return {text:"雨",icon:"☂"};
+ if (code >= 71 && code <= 77) return {text:"雪",icon:"❄"};
+ if (code >= 95) return {text:"雷雨",icon:"ϟ"};
+ return {text:"くもり",icon:"☁"};
+}
+function clothingAdvice(temperature) {
+ if (temperature >= 25) return "半袖など涼しい服装がおすすめ。";
+ if (temperature >= 20) return "薄手の長袖がおすすめ。";
+ if (temperature < 15) return "厚手のアウターがおすすめ。";
+ return "長袖の服がおすすめ。";
+}
+async function loadWeather() {
+ const status = document.getElementById("weatherStatus");
+ try {
+  const response = await fetch(WEATHER_URL);
+  if (!response.ok) throw new Error("天気情報を取得できませんでした。");
+  const data = await response.json();
+  const today = weatherLabel(data.current.weather_code);
+  document.getElementById("weatherIcon").textContent = today.icon;
+  document.getElementById("currentTemperature").textContent = `${data.current.temperature_2m}°C`;
+  document.getElementById("todayHigh").textContent = data.daily.temperature_2m_max[0];
+  document.getElementById("todayLow").textContent = data.daily.temperature_2m_min[0];
+  document.getElementById("todayDescription").textContent = today.text;
+  document.getElementById("todayRain").textContent = data.daily.precipitation_probability_max[0];
+  document.getElementById("clothingAdvice").textContent = clothingAdvice(data.current.temperature_2m);
+  status.hidden = true;
+  document.getElementById("weatherContent").hidden = false;
+ } catch (error) {
+  status.textContent = error instanceof Error ? error.message : "天気情報の取得に失敗しました。";
+  status.setAttribute("role", "alert");
+ }
+}
+loadWeather();
+
+function homeSubtitle(){
+ const now=new Date();
+ const date=new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tokyo"}).format(now);
+ const weekday=new Intl.DateTimeFormat("ja-JP",{weekday:"long",timeZone:"Asia/Tokyo"}).format(now);
+ return `${date} ${weekday} — 今日も、自分らしいスタイルで。`;
+}
+document.getElementById('page-subtitle').textContent=homeSubtitle();
 const meta={
- home:["おはようございます","2026年10月21日 水曜日 — 今日も、自分らしいスタイルで。","HOME / DAILY DASHBOARD"],
+ home:["おはようございます",homeSubtitle(),"HOME / DAILY DASHBOARD"],
  schedule:["予定・タスク","予定を整理して、毎日に少しの余裕を。","SCHEDULE / PLAN YOUR DAY"],
  outfits:["コーディネート","気温と気分に合わせて、自分らしい一着を。","OUTFITS / THE DAILY EDIT"],
  closet:["クローゼット","手持ちの服を整理して、新しい組み合わせを見つける。","CLOSET / YOUR WARDROBE"],
@@ -450,10 +611,17 @@ function showPage(name){
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name && b.classList.contains('nav-item')));
  const m=meta[name]||meta.home;
  document.getElementById('page-title').textContent=m[0];
- document.getElementById('page-subtitle').textContent=m[1];
+ document.getElementById('page-subtitle').textContent=name==='home'?homeSubtitle():m[1];
  document.getElementById('header-eyebrow').textContent='MONO FIT. / '+m[2];
  window.scrollTo({top:0,behavior:'smooth'});
 }
+const requestedPage=new URLSearchParams(window.location.search).get('page');
+if(meta[requestedPage])showPage(requestedPage);
+setInterval(function(){
+ if(document.getElementById('page-home').classList.contains('active')){
+  document.getElementById('page-subtitle').textContent=homeSubtitle();
+ }
+},60000);
 // スマホでも確実に反応するよう、メニュー操作をイベント委譲で処理
  document.addEventListener('click', function(event) {
    const trigger = event.target.closest('[data-page]');
