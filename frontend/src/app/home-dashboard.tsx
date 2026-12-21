@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 type WeatherData = {
   current: {
     temperature_2m: number;
+    apparent_temperature: number;
     weather_code: number;
   };
   daily: {
@@ -51,7 +52,7 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
     const controller = new AbortController();
 
     fetch(
-      'https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo',
+      'https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo',
       { signal: controller.signal },
     )
       .then((response) => {
@@ -127,7 +128,8 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
                         </div>
                       </div>
                       <p className="weather-detail">
-                        {today?.text} ・ 降水確率 {weather.daily.precipitation_probability_max[0]}%
+                        {today?.text} ・ 体感 {weather.current.apparent_temperature.toFixed(1)}°C ・
+                        降水確率 {weather.daily.precipitation_probability_max[0]}%
                       </p>
                     </div>
                   </div>
