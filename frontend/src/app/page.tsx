@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { getPlanner, toErrorMessage } from "@/lib/api";
+import type { PlannerData } from "@/lib/planner-types";
 import { createClient } from "@/lib/supabase/server";
 import HomeDashboard from "./home-dashboard";
 
@@ -22,5 +24,14 @@ async function AuthenticatedHome() {
 
   if (!user) redirect("/login");
 
-  return <HomeDashboard />;
+  // 今日の予定・タスク。バックエンドにつながらなくても、ホームの他の部分は表示する
+  let planner: PlannerData = { schedules: [], tasks: [] };
+  let plannerError = "";
+  try {
+    planner = await getPlanner();
+  } catch (error) {
+    plannerError = toErrorMessage(error);
+  }
+
+  return <HomeDashboard initialPlanner={planner} plannerError={plannerError} />;
 }

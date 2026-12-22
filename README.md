@@ -4,7 +4,7 @@
 
 | ディレクトリ | 内容 |
 | --- | --- |
-| `frontend/` | 画面（Next.js）。ログイン・新規登録・ホーム（仮） |
+| `frontend/` | 画面（Next.js）。ログイン・新規登録・ホーム・予定・タスク・コーデ・クローゼット・プロフィール |
 | `backend/` | API サーバー（Express） |
 | `supabase/migrations/` | DB（Supabase）のテーブル定義 |
 | `docs/` | DB 設計・点数計算・デザインの試作 |
@@ -70,5 +70,13 @@ npm run dev:frontend  # http://localhost:3000
 | `GET /api/health` | 不要 | 動作確認 |
 | `GET /api/me` | 必須 | ログイン中のユーザー |
 | `GET /api/tags?type=scene` | 任意 | タグの一覧。ログイン中は本人の独自タグも返す |
+| `GET /api/schedules` | 必須 | 自分の予定の一覧（日時の順） |
+| `POST /api/schedules` | 必須 | 予定を追加する。body: `{ title, date, time?, memo? }`（日付・時刻は日本時間。時刻なしは終日） |
+| `PATCH /api/schedules/:id` | 必須 | 予定を変更する。body は追加と同じ |
+| `DELETE /api/schedules/:id` | 必須 | 予定を削除する |
+| `GET /api/tasks` | 必須 | 自分のタスクの一覧（未完了が先、期限の近い順） |
+| `POST /api/tasks` | 必須 | タスクを追加する。body: `{ title, due?, priority? }`（priority は `high` / `normal` / `low`） |
+| `PATCH /api/tasks/:id` | 必須 | タスクを変更する。送った項目だけ変わる。body: `{ title?, due?, priority?, done? }` |
+| `DELETE /api/tasks/:id` | 必須 | タスクを削除する |
 
 ログインが必要な API は `Authorization: Bearer <アクセストークン>` を付けて呼ぶ。フロントエンドからは `frontend/src/lib/api.ts` の `backendFetch` を使う。
