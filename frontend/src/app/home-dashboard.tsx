@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { AppShell } from '@/components/app-shell';
+import { closetStats, useCloset } from '@/lib/closet';
 
 type WeatherData = {
   current: {
@@ -32,10 +35,12 @@ function getAdvice(temperature: number) {
   return '長袖の服がおすすめです';
 }
 
-export default function HomeDashboard({ accountControl }: { accountControl: ReactNode }) {
+export default function HomeDashboard() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [error, setError] = useState('');
   const [date, setDate] = useState('');
+  const [liked, setLiked] = useState(false);
+  const closet = closetStats(useCloset().items);
 
   useEffect(() => {
     const updateDate = () => {
@@ -76,31 +81,11 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
   const today = weather ? getWeather(weather.current.weather_code) : null;
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">MONO FIT.</div>
-        <nav className="nav" aria-label="メインメニュー">
-          <button className="nav-item active" type="button"><span>⌂</span>ホーム</button>
-          <button className="nav-item" type="button"><span>▦</span>予定・タスク</button>
-          <button className="nav-item" type="button"><span>♧</span>コーデ</button>
-          <button className="nav-item" type="button"><span>♧</span>クローゼット</button>
-        </nav>
-        <div className="side-bottom">
-          自分らしい毎日を、<br />もっとおしゃれに。
-          <span>STYLE YOUR EVERYDAY.</span>
-        </div>
-      </aside>
-
-      <main className="main">
-        <header className="topbar">
-          <div>
-            <div className="eyebrow">MONO FIT. / HOME / DAILY DASHBOARD</div>
-            <h1>おはようございます</h1>
-            <p className="subtitle">{date || '今日'} — 今日も、自分らしいスタイルで。</p>
-          </div>
-          {accountControl}
-        </header>
-
+    <AppShell
+      eyebrow="HOME / DAILY DASHBOARD"
+      title="おはようございます"
+      subtitle={`${date || '今日'} — 今日も、自分らしいスタイルで。`}
+    >
         <div className="dashboard-grid">
           <div className="left-column">
             <section className="card weather-card">
@@ -170,8 +155,16 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
                     </ul>
                   </div>
                   <div className="outfit-actions">
-                    <button className="heart" type="button" aria-label="お気に入り">♡</button>
-                    <button className="outline-button" type="button">コーデを見る →</button>
+                    <button
+                      className="heart"
+                      type="button"
+                      aria-label={liked ? 'お気に入りを解除' : 'お気に入り'}
+                      aria-pressed={liked}
+                      onClick={() => setLiked((value) => !value)}
+                    >
+                      {liked ? '♥' : '♡'}
+                    </button>
+                    <Link className="outline-button" href="/outfits">コーデを見る →</Link>
                   </div>
                 </div>
               </div>
@@ -182,7 +175,7 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
             <section className="card">
               <div className="card-head">
                 <h2><span>▦</span> 今日の予定</h2>
-                <button className="head-action" type="button">すべて見る →</button>
+                <Link className="head-action" href="/schedule">すべて見る →</Link>
               </div>
               <div className="event">
                 <time>09:00</time>
@@ -204,23 +197,22 @@ export default function HomeDashboard({ accountControl }: { accountControl: Reac
               <div className="task done"><button type="button" aria-label="完了を解除">✓</button><span>レポートを提出する</span><i>›</i></div>
               <div className="task"><button type="button" aria-label="完了にする" /><span>明日の服を準備する</span><i>›</i></div>
               <div className="task"><button type="button" aria-label="完了にする" /><span>バイトの持ち物を確認</span><i>›</i></div>
-              <button className="plus-row" type="button">タスク一覧を見る　＋</button>
+              <Link className="plus-row" href="/schedule">タスク一覧を見る　＋</Link>
             </section>
 
             <section className="card">
               <div className="card-head">
                 <h2><span>◈</span> MY CLOSET</h2>
-                <button className="head-action" type="button">クローゼット →</button>
+                <Link className="head-action" href="/closet">クローゼット →</Link>
               </div>
               <div className="stat-row">
-                <div className="stat"><span>登録アイテム</span><strong>24</strong><small>ITEMS</small></div>
-                <div className="stat"><span>お気に入り</span><strong>08</strong><small>FAVORITES</small></div>
-                <div className="stat"><span>よく着る色</span><strong>B/W</strong><small>MONOCHROME</small></div>
+                <div className="stat"><span>登録アイテム</span><strong>{closet.count}</strong><small>ITEMS</small></div>
+                <div className="stat"><span>お気に入り</span><strong>{closet.favorites}</strong><small>FAVORITES</small></div>
+                <div className="stat"><span>よく登録した色</span><strong title={closet.topColor}>{closet.topColor}</strong><small>TOP COLOR</small></div>
               </div>
             </section>
           </div>
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }
