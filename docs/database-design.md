@@ -10,6 +10,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 2. `20261120000100_insert_system_tags.sql` … システムタグの初期データ
 3. `20261120000200_create_tag_compat.sql` … 相性表 tag_compat の作成と初期データ
 4. `20261221000000_add_scene_system_tags.sql` … 場面タグの追加、場面の独自タグを作れなくする RLS、追加した場面タグの相性表
+5. `20261222000000_create_schedules_and_tasks.sql` … 予定 schedules・タスク tasks と、それぞれの場面タグ schedule_tags・task_tags の作成
 
 実行したら `backend/.env` に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` を設定する（`backend/.env.example` 参照）。
 
@@ -28,13 +29,13 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 ## タグと相性表のしくみ
 
 1. **準備（最初に1回）**：タグの一覧を `tags` に登録し、「場面タグ × 服タグ」の相性点 α を `tag_compat` に入れる。
-2. **日々の操作**：服にタグを付ける（`clothes_tags`）、予定に場面タグを付ける（`event_tags`）、好みのテイストを選ぶ（`user_style_tags`）。
-3. **提案するとき**：予定の場面タグと各服のタグを相性表で突き合わせ、α を足す。禁止の組み合わせに当たる服は除外する。残った服でコーデを組み、色・天気・好みの点も足して高い順に並べる。
+2. **日々の操作**：服にタグを付ける（`clothes_tags`）、予定・タスクに場面タグを付ける（`schedule_tags`・`task_tags`）、好みのテイストを選ぶ（`user_style_tags`）。
+3. **提案するとき**：予定・タスクの場面タグと各服のタグを相性表で突き合わせ、α を足す。禁止の組み合わせに当たる服は除外する。残った服でコーデを組み、色・天気・好みの点も足して高い順に並べる。
 4. **運用**：「良かった/微妙」を `feedback` に記録し、あとから α の調整に使う。
 
 新しい場面や服の種類が増えたら、`tags` と `tag_compat` に行を足すだけで対応する。
 
-> 2 と 4 のテーブル（`clothes_tags`、`event_tags`、`user_style_tags`、`feedback`）は、服・予定・ユーザーのテーブルができてから作る。
+> `schedule_tags`・`task_tags` は作成済み。残りの 2 と 4 のテーブル（`clothes_tags`、`user_style_tags`、`feedback`）は、服・ユーザーのテーブルができてから作る。
 
 ## テーブル
 
@@ -110,3 +111,69 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 | 屋外 | スニーカー +3、パーカー +2、Tシャツ・ジャージ +1 | 革靴 -2 | |
 | 冠婚葬祭 | スーツ・革靴 +5、シャツ +3、ジャケット・スラックス +2 | | Tシャツ・パーカー・デニム・ジャージ・スニーカー（-5） |
 | 在宅 | Tシャツ・パーカー・ジャージ +3 | スーツ・革靴 -3 | |
+
+### schedules（予定）
+
+日時が決まっている予定（例：09:00 大学の授業）。
+
+| カラム | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| id | bigint | ○ | 主キー（自動採番） |
+| user_id | uuid | ○ | 持ち主（`auth.users.id`）。省略するとログイン中のユーザーが入る |
+| title | text | ○ | タイトル（1〜100文字） |
+| starts_at | timestamptz | ○ | 開始日時。終日の予定はその日の 0:00（日本時間） |
+| ends_at | timestamptz |  | 終了日時。`NULL` なら終了時刻なし。開始より前にはできない |
+| is_all_day | boolean | ○ | `true` なら終日の予定。初期値 `false` |
+| location | text |  | 場所（100文字まで） |
+| memo | text |  | メモ（1000文字まで） |
+| created_at | timestamptz | ○ | 作成日時 |
+| updated_at | timestamptz | ○ | 更新日時。更新のたびにトリガーで自動更新 |
+
+- ユーザーを削除すると、そのユーザーの予定も削除される。
+
+### tasks（タスク）
+
+やること（例：バイトの持ち物を確認）。予定にぶら下げることもできる。
+
+| カラム | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| id | bigint | ○ | 主キー（自動採番） |
+| user_id | uuid | ○ | 持ち主（`auth.users.id`）。省略するとログイン中のユーザーが入る |
+| schedule_id | bigint |  | 関係する予定（`schedules.id`）。`NULL` なら予定に属さないタスク |
+| title | text | ○ | タイトル（1〜100文字） |
+| due_at | timestamptz |  | 期限。`NULL` なら期限なし |
+| completed_at | timestamptz |  | 完了した日時。`NULL` なら未完了 |
+| memo | text |  | メモ（1000文字まで） |
+| created_at | timestamptz | ○ | 作成日時 |
+| updated_at | timestamptz | ○ | 更新日時。更新のたびにトリガーで自動更新 |
+
+- `schedule_id` は持ち主と組み合わせて参照するので、自分の予定にしかぶら下げられない。
+- 予定を削除しても、タスクは残り `schedule_id` だけが `NULL` になる。
+- ユーザーを削除すると、そのユーザーのタスクも削除される。
+
+### schedule_tags（予定 × 場面タグ）・task_tags（タスク × 場面タグ）
+
+予定・タスクに付けた場面タグ。2つのテーブルは同じ形（`schedule_tags` は `schedule_id`、`task_tags` は `task_id`）。
+
+| カラム | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| schedule_id / task_id | bigint | ○ | 予定（`schedules.id`）／タスク（`tasks.id`） |
+| user_id | uuid | ○ | 持ち主。省略するとログイン中のユーザーが入る |
+| tag_id | bigint | ○ | 場面タグ（`tags.id`） |
+| tag_type | text | ○ | 常に `scene`。場面タグ以外を付けられないようにするための列 |
+| created_at | timestamptz | ○ | 付けた日時 |
+
+- 主キーは `(schedule_id, tag_id)`／`(task_id, tag_id)`。同じタグは1回だけ付けられる。
+- 予定・タスクを持ち主と組み合わせて参照するので、他人の予定・タスクには付けられない。
+- 予定・タスク・タグを削除すると、その行も削除される。
+- タグの付け外しは追加と削除で行う（更新はしない）。
+
+### 予定・タスクのアクセス制御（RLS と権限）
+
+| テーブル | ログイン中のユーザー | 未ログイン |
+| --- | --- | --- |
+| schedules・tasks | 自分の行だけ読み取り・追加・更新・削除 | 使えない |
+| schedule_tags・task_tags | 自分の行だけ読み取り・追加・削除 | 使えない |
+
+- 権限（`GRANT`）はマイグレーションに書いてある。Supabase の「新しいテーブルへの API アクセスを自動で付与」がオフのプロジェクトでも動く。
+- `updated_at` の自動更新には `public.set_updated_at()` を使う。今後のテーブルでも使い回せる。
