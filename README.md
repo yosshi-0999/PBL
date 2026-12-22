@@ -71,12 +71,12 @@ npm run dev:frontend  # http://localhost:3000
 | `GET /api/me` | 必須 | ログイン中のユーザー |
 | `GET /api/tags?type=scene` | 任意 | タグの一覧。ログイン中は本人の独自タグも返す |
 | `GET /api/schedules` | 必須 | 自分の予定の一覧（日時の順） |
-| `POST /api/schedules` | 必須 | 予定を追加する。body: `{ title, date, time?, memo?, sceneTagIds? }`（日付・時刻は日本時間。時刻なしは終日。`sceneTagIds` は場面タグの id、5つまで） |
+| `POST /api/schedules` | 必須 | 予定を追加する。body: `{ title, date, time?, endDate?, endTime?, location?, memo?, sceneTagIds? }`（日付・時刻は日本時間。時刻なしは終日。`sceneTagIds` は場面タグの id、5つまで） |
 | `PATCH /api/schedules/:id` | 必須 | 予定を変更する。body は追加と同じ（`sceneTagIds` を省くと場面はそのまま） |
 | `DELETE /api/schedules/:id` | 必須 | 予定を削除する |
 | `GET /api/tasks` | 必須 | 自分のタスクの一覧（未完了が先、期限の近い順） |
-| `POST /api/tasks` | 必須 | タスクを追加する。body: `{ title, due?, priority?, sceneTagIds? }`（priority は `high` / `normal` / `low`） |
-| `PATCH /api/tasks/:id` | 必須 | タスクを変更する。送った項目だけ変わる。body: `{ title?, due?, priority?, done?, sceneTagIds? }` |
+| `POST /api/tasks` | 必須 | タスクを追加する。body: `{ title, due?, priority?, scheduleId?, memo?, sceneTagIds? }`（priority は `high` / `normal` / `low`） |
+| `PATCH /api/tasks/:id` | 必須 | タスクを変更する。送った項目だけ変わる。body: `{ title?, due?, priority?, done?, scheduleId?, memo?, sceneTagIds? }` |
 | `DELETE /api/tasks/:id` | 必須 | タスクを削除する |
 | `POST /api/suggestions` | 必須 | コーデ提案の点数。body: `{ date, items: [{ id, category, tagIds }], sceneTagIds?, weather?: { maxTemp, precipitation } }`。`sceneTagIds` を省くとその日の予定・タスクの場面を使う（計算は `docs/scoring.md`） |
 
