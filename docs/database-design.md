@@ -11,6 +11,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 3. `20261120000200_create_tag_compat.sql` … 相性表 tag_compat の作成と初期データ
 4. `20261221000000_add_scene_system_tags.sql` … 場面タグの追加、場面の独自タグを作れなくする RLS、追加した場面タグの相性表
 5. `20261222000000_create_schedules_and_tasks.sql` … 予定 schedules・タスク tasks と、それぞれの場面タグ schedule_tags・task_tags の作成
+6. `20261222000100_add_task_priority.sql` … タスクに優先度 priority を追加
 
 実行したら `backend/.env` に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` を設定する（`backend/.env.example` 参照）。
 
@@ -143,6 +144,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 | title | text | ○ | タイトル（1〜100文字） |
 | due_at | timestamptz |  | 期限。`NULL` なら期限なし |
 | completed_at | timestamptz |  | 完了した日時。`NULL` なら未完了 |
+| priority | text | ○ | 優先度。`high`（高）/ `normal`（通常）/ `low`（低）。初期値 `normal` |
 | memo | text |  | メモ（1000文字まで） |
 | created_at | timestamptz | ○ | 作成日時 |
 | updated_at | timestamptz | ○ | 更新日時。更新のたびにトリガーで自動更新 |

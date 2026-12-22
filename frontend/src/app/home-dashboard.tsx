@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { AppShell } from '@/components/app-shell';
+import type { PlannerData } from '@/lib/planner-types';
 import { closetStats, useCloset } from '@/lib/closet';
+import { formatShortDate, todayJst } from '@/lib/dates';
+import { setTaskDone } from '@/lib/planner-actions';
 
 type WeatherData = {
   current: {
@@ -35,12 +38,41 @@ function getAdvice(temperature: number) {
   return '長袖の服がおすすめです';
 }
 
-export default function HomeDashboard() {
+type Props = { initialPlanner: PlannerData; plannerError: string };
+
+export default function HomeDashboard({ initialPlanner, plannerError }: Props) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [error, setError] = useState('');
   const [date, setDate] = useState('');
   const [liked, setLiked] = useState(false);
   const closet = closetStats(useCloset().items);
+  const [planner, setPlanner] = useState(initialPlanner);
+  const [taskError, setTaskError] = useState(plannerError);
+  const [pending, startTransition] = useTransition();
+
+  // 今日の予定（なければ、これからの予定を2件）。タスクは未完了・期限の近い順に4件
+  const todayDate = todayJst();
+  const upcoming = [...planner.schedules]
+    .filter((item) => item.date >= todayDate)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
+  const todaysEvents = upcoming.filter((item) => item.date === todayDate);
+  const homeEvents = todaysEvents.length ? todaysEvents : upcoming.slice(0, 2);
+  const homeTasks = [...planner.tasks]
+    .sort((a, b) => Number(a.done) - Number(b.done) || (a.due ?? '9999').localeCompare(b.due ?? '9999'))
+    .slice(0, 4);
+  const doneCount = planner.tasks.filter((task) => task.done).length;
+
+  function toggleTask(id: number, done: boolean) {
+    startTransition(async () => {
+      const result = await setTaskDone(id, done);
+      if (result.ok) {
+        setPlanner(result.data);
+        setTaskError('');
+      } else {
+        setTaskError(result.error);
+      }
+    });
+  }
 
   useEffect(() => {
     const updateDate = () => {
@@ -177,26 +209,43 @@ export default function HomeDashboard() {
                 <h2><span>▦</span> 今日の予定</h2>
                 <Link className="head-action" href="/schedule">すべて見る →</Link>
               </div>
-              <div className="event">
-                <time>09:00</time>
-                <div className="timeline"><i /></div>
-                <div><strong>大学の授業</strong><p>情報工学・動きやすい服装</p></div>
-              </div>
-              <div className="event">
-                <time>18:00</time>
-                <div className="timeline"><i /></div>
-                <div><strong>アルバイト</strong><p>着替え・持ち物を確認</p></div>
-              </div>
+              {homeEvents.length === 0 && (
+                <p className="weather-detail">{plannerError || '今日の予定はありません。'}</p>
+              )}
+              {homeEvents.map((item) => (
+                <div className="event" key={item.id}>
+                  <time>{item.time ?? '終日'}</time>
+                  <div className="timeline"><i /></div>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{[item.date === todayDate ? '' : formatShortDate(item.date), item.memo].filter(Boolean).join('・') || '　'}</p>
+                  </div>
+                </div>
+              ))}
             </section>
 
             <section className="card">
               <div className="card-head">
                 <h2><span>☑</span> 今日のタスク</h2>
-                <strong>1 / 3 完了</strong>
+                <strong>{doneCount} / {planner.tasks.length} 完了</strong>
               </div>
-              <div className="task done"><button type="button" aria-label="完了を解除">✓</button><span>レポートを提出する</span><i>›</i></div>
-              <div className="task"><button type="button" aria-label="完了にする" /><span>明日の服を準備する</span><i>›</i></div>
-              <div className="task"><button type="button" aria-label="完了にする" /><span>バイトの持ち物を確認</span><i>›</i></div>
+              {taskError && <p className="weather-detail" role="alert">{taskError}</p>}
+              {homeTasks.length === 0 && !taskError && <p className="weather-detail">タスクはまだありません。</p>}
+              {homeTasks.map((task) => (
+                <div className={`task${task.done ? ' done' : ''}`} key={task.id}>
+                  <button
+                    type="button"
+                    aria-label={task.done ? '完了を解除' : '完了にする'}
+                    aria-pressed={task.done}
+                    disabled={pending}
+                    onClick={() => toggleTask(task.id, !task.done)}
+                  >
+                    {task.done ? '✓' : ''}
+                  </button>
+                  <span>{task.title}</span>
+                  <Link href="/schedule" aria-label={`「${task.title}」を予定・タスクで見る`}><i>›</i></Link>
+                </div>
+              ))}
               <Link className="plus-row" href="/schedule">タスク一覧を見る　＋</Link>
             </section>
 

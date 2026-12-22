@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import type { PlannerData, Schedule, Task } from "./planner-types";
 
 // バックエンド（Express）を呼ぶための関数。Server Component・Server Action から使う。
 // Next.js のサーバーから呼ぶので、ブラウザの CORS の制限は受けない。
@@ -54,3 +55,19 @@ export type Tag = {
 export const getMe = () => backendFetch<Me>("/api/me");
 
 export const getTags = () => backendFetch<{ tags: Tag[] }>("/api/tags");
+
+// --- 予定・タスク（型は planner-types.ts。画面からも使うので分けてある） ---
+
+export async function getPlanner(): Promise<PlannerData> {
+  const [{ schedules }, { tasks }] = await Promise.all([
+    backendFetch<{ schedules: Schedule[] }>("/api/schedules"),
+    backendFetch<{ tasks: Task[] }>("/api/tasks"),
+  ]);
+  return { schedules, tasks };
+}
+
+// 画面に出すエラーメッセージ。バックエンドが起動していないときは fetch 自体が失敗する
+export function toErrorMessage(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  return "バックエンドにつながりません。npm run dev:backend で起動しているか確認してください";
+}
