@@ -60,12 +60,13 @@ function checkMemo(value) {
 // 予定
 // ---------------------------------------------------------------
 
-export const SCHEDULE_COLUMNS = "id, title, starts_at, is_all_day, memo";
+export const SCHEDULE_COLUMNS = "id, title, starts_at, ends_at, is_all_day, location, memo";
 
 // DB の行 → 画面の形 { id, title, date, time（終日なら null）, memo, sceneTagIds }
 export function scheduleFromRow(row, sceneTagIds = []) {
   const { date, time } = isoToJst(row.starts_at);
-  return { id: row.id, title: row.title, date, time: row.is_all_day ? null : time, memo: row.memo ?? "", sceneTagIds };
+  const end = row.ends_at ? isoToJst(row.ends_at) : null;
+  return { id: row.id, title: row.title, date, time: row.is_all_day ? null : time, endDate: end?.date ?? "", endTime: end?.time ?? "", location: row.location ?? "", memo: row.memo ?? "", sceneTagIds };
 }
 
 // 画面の形 { title, date, time?, memo? } → DB に書く値。おかしければ { error }
@@ -79,15 +80,24 @@ export function scheduleInput(body = {}) {
 
   const memo = checkMemo(body.memo);
   if (memo.error) return memo;
+  const location = text(body.location);
+  if (location.length > 100) return { error: "場所は100文字までにしてください" };
+  const endDate = text(body.endDate);
+  const endTime = text(body.endTime);
+  let endsAt = null;
+  if (endDate || endTime) {
+    endsAt = jstToIso(endDate || text(body.date), endTime || "00:00");
+    if (!endsAt || endsAt < startsAt) return { error: "終了日時は開始日時以降にしてください" };
+  }
 
-  return { value: { title: title.title, starts_at: startsAt, is_all_day: !time, memo: memo.memo } };
+  return { value: { title: title.title, starts_at: startsAt, is_all_day: !time, memo: memo.memo, ...("location" in body ? { location: location || null } : {}), ...("endDate" in body || "endTime" in body ? { ends_at: endsAt } : {}) } };
 }
 
 // ---------------------------------------------------------------
 // タスク
 // ---------------------------------------------------------------
 
-export const TASK_COLUMNS = "id, title, due_at, priority, completed_at";
+export const TASK_COLUMNS = "id, title, due_at, priority, completed_at, schedule_id, memo";
 
 // DB の行 → 画面の形 { id, title, due（日付。なければ null）, priority, done, sceneTagIds }
 export function taskFromRow(row, sceneTagIds = []) {
@@ -97,6 +107,8 @@ export function taskFromRow(row, sceneTagIds = []) {
     due: row.due_at ? isoToJst(row.due_at).date : null,
     priority: row.priority,
     done: row.completed_at !== null,
+    scheduleId: row.schedule_id ?? null,
+    memo: row.memo ?? "",
     sceneTagIds,
   };
 }
@@ -105,6 +117,16 @@ export function taskFromRow(row, sceneTagIds = []) {
 // partial が true なら、送られてきた項目だけをチェックして返す（完了の切り替えなど）
 export function taskInput(body = {}, { partial = false, now = new Date() } = {}) {
   const value = {};
+  if ("scheduleId" in body) {
+    const id = body.scheduleId === null || body.scheduleId === "" ? null : parseId(body.scheduleId);
+    if (id === null && body.scheduleId !== null && body.scheduleId !== "") return { error: "予定の指定が正しくありません" };
+    value.schedule_id = id;
+  }
+  if ("memo" in body) {
+    const memo = checkMemo(body.memo);
+    if (memo.error) return memo;
+    value.memo = memo.memo;
+  }
 
   if (!partial || "title" in body) {
     const title = checkTitle(body.title, "タスク名");

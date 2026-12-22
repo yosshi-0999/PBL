@@ -124,10 +124,13 @@ export function ScheduleView({
             title: item.title,
             date: item.date,
             time: item.time ?? "",
+            endDate: item.endDate,
+            endTime: item.endTime,
+            location: item.location,
             memo: item.memo,
             sceneTagIds: item.sceneTagIds,
           }
-        : { id: null, title: "", date, time: "09:00", memo: "", sceneTagIds: [] },
+        : { id: null, title: "", date, time: "09:00", endDate: "", endTime: "", location: "", memo: "", sceneTagIds: [] },
     );
   }
 
@@ -138,7 +141,10 @@ export function ScheduleView({
       return;
     }
     const { id, ...input } = eventForm;
-    apply(() => saveSchedule(id, input), () => setEventForm(null), setEventMessage);
+    apply(() => saveSchedule(id, input), () => {
+      selectDate(input.date);
+      setEventForm(null);
+    }, setEventMessage);
   }
 
   function removeEvent(item: Schedule) {
@@ -151,8 +157,8 @@ export function ScheduleView({
     setTaskMessage("");
     setTaskForm(
       item
-        ? { id: item.id, title: item.title, due: item.due ?? "", priority: item.priority, sceneTagIds: item.sceneTagIds }
-        : { id: null, title: "", due: "", priority: "normal", sceneTagIds: [] },
+        ? { id: item.id, title: item.title, due: item.due ?? "", priority: item.priority, scheduleId: item.scheduleId, memo: item.memo, sceneTagIds: item.sceneTagIds }
+        : { id: null, title: "", due: "", priority: "normal", scheduleId: null, memo: "", sceneTagIds: [] },
     );
   }
 
@@ -191,7 +197,7 @@ export function ScheduleView({
       <div className="dynamic-time">{item.time ?? "終日"}</div>
       <div className="dynamic-main">
         <strong>{item.title}</strong>
-        <small>{[formatShortDate(item.date), sceneNames(item.sceneTagIds), item.memo].filter(Boolean).join(" ・ ")}</small>
+        <small>{[formatShortDate(item.date), item.location, item.endDate ? `終了：${item.endDate} ${item.endTime}` : "", sceneNames(item.sceneTagIds), item.memo].filter(Boolean).join(" ・ ")}</small>
       </div>
       <div className="row-actions">
         <button type="button" className="mini-action" onClick={() => openEventForm(item)} disabled={pending}>
@@ -344,6 +350,21 @@ export function ScheduleView({
               />
             </div>
             <div className="form-field form-field-wide">
+              <label htmlFor="eventLocation">場所（任意）</label>
+              <input id="eventLocation" maxLength={100} value={eventForm.location}
+                onChange={(event) => setEventForm({ ...eventForm, location: event.target.value })} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="eventEndDate">終了日（任意）</label>
+              <input id="eventEndDate" type="date" value={eventForm.endDate}
+                onChange={(event) => setEventForm({ ...eventForm, endDate: event.target.value })} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="eventEndTime">終了時刻（任意）</label>
+              <input id="eventEndTime" type="time" value={eventForm.endTime}
+                onChange={(event) => setEventForm({ ...eventForm, endTime: event.target.value })} />
+            </div>
+            <div className="form-field form-field-wide">
               <label htmlFor="eventNote">メモ（任意）</label>
               <input
                 id="eventNote"
@@ -441,6 +462,19 @@ export function ScheduleView({
               </select>
             </div>
             <div className="form-field form-field-wide">
+              <label htmlFor="taskSchedule">関連する予定（任意）</label>
+              <select id="taskSchedule" value={taskForm.scheduleId ?? ""}
+                onChange={(event) => setTaskForm({ ...taskForm, scheduleId: event.target.value ? Number(event.target.value) : null })}>
+                <option value="">予定に関連付けない</option>
+                {schedules.map((item) => <option key={item.id} value={item.id}>{item.date} {item.title}</option>)}
+              </select>
+            </div>
+            <div className="form-field form-field-wide">
+              <label htmlFor="taskMemo">メモ（任意）</label>
+              <input id="taskMemo" maxLength={1000} value={taskForm.memo}
+                onChange={(event) => setTaskForm({ ...taskForm, memo: event.target.value })} />
+            </div>
+            <div className="form-field form-field-wide">
               <span className="field-label">場面（コーデ提案に使います。{MAX_SCENE_TAGS}つまで）</span>
               <ScenePicker
                 sceneTags={sceneTags}
@@ -488,6 +522,8 @@ export function ScheduleView({
                   <small className={item.priority === "high" ? "priority-high" : undefined}>
                     {item.due ? `期限：${formatShortDate(item.due)}` : "期限なし"} ・ 優先度：
                     {PRIORITY_LABELS[item.priority]}
+                    {item.scheduleId !== null && schedules.find((schedule) => schedule.id === item.scheduleId) && ` ・ ${schedules.find((schedule) => schedule.id === item.scheduleId)?.title}`}
+                    {item.memo && ` ・ ${item.memo}`}
                     {item.sceneTagIds.length > 0 && ` ・ 場面：${sceneNames(item.sceneTagIds)}`}
                   </small>
                 </div>
