@@ -92,3 +92,155 @@ button { font:inherit; color:inherit; cursor:pointer; }
   .outfit-image { min-height:260px; }
   .weather-symbol { width:70px; font-size:48px; }
 }
+
+/* ---------------------------------------------------------------
+   共通の枠（メニュー・見出し）と、予定・コーデ・クローゼット・プロフィール画面
+   HTML のデザイン案（frontend/public/design/）を、ホームと同じ黒の配色で移したもの
+   --------------------------------------------------------------- */
+a { color:inherit; text-decoration:none; }
+input, select { font:inherit; }
+.nav-item { cursor:pointer; }
+.nav-item:focus-visible, .chip:focus-visible, .day-cell:focus-visible, a:focus-visible, button:focus-visible { outline:2px solid #d4d4d7; outline-offset:2px; }
+.topbar-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.profile-button { display:grid; place-items:center; color:#e6e6e8; }
+.profile-button:hover, .profile-button.active { background:#2f3034; }
+.logout-button { border:1px solid #35363a; background:#242528; border-radius:999px; padding:8px 16px; font-size:14px; color:#d1d2d5; }
+.logout-button:hover { background:#292a2d; }
+.head-action:hover, .outline-button:hover, .plus-row:hover { color:#fff; }
+.outline-button { display:inline-block; color:#e6e6e8; }
+.plus-row { display:block; text-align:center; }
+.heart[aria-pressed="true"] { color:#f2b8b5; }
+
+.muted { color:var(--muted); }
+.small { font-size:12px; }
+.divider { height:1px; background:var(--line); margin:17px 0; }
+.stack { display:grid; align-content:start; gap:20px; min-width:0; }
+.pill { border:1px solid #44454a; border-radius:22px; padding:7px 11px; font-size:11px; color:#d6d6d9; }
+.actions { display:flex; justify-content:flex-end; gap:10px; align-items:center; margin-top:17px; }
+.section-title { display:flex; align-items:end; justify-content:space-between; gap:15px; margin:28px 0 15px; }
+.section-title h2 { font-size:18px; margin:0; font-weight:600; }
+.section-title p { font-size:12px; color:var(--muted); margin:6px 0 0; }
+.toolbar { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+.chip { border:1px solid #3b3c40; background:#202124; border-radius:24px; padding:9px 14px; color:#c8c9cd; font-size:12px; }
+.chip:hover { border-color:#5a5b60; }
+.chip.active { background:#e6e6e8; color:#17181a; border-color:#e6e6e8; }
+.chip:disabled, .mini-action:disabled { opacity:.5; cursor:not-allowed; }
+.empty-state { padding:25px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:12px; }
+.status-message { margin:0 0 16px; padding:12px 16px; border-radius:10px; border:1px solid #5a2a2a; background:#2a1717; color:#f2b8b5; font-size:13px; }
+
+/* フォーム */
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.form-field { display:grid; gap:7px; min-width:0; }
+.form-field-wide { grid-column:1/-1; }
+.form-field label { font-size:12px; color:#d1d2d5; }
+.form-field input, .form-field select, .outfit-select, .setting-select { width:100%; min-width:0; padding:11px 12px; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:8px; }
+.form-field input[type=file] { font-size:12px; }
+.form-field input:focus, .form-field select:focus, .outfit-select:focus, .setting-select:focus { outline:2px solid #6f7075; outline-offset:1px; }
+.form-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.entry-form { margin:0 0 18px; }
+
+/* 予定・タスク */
+.calendar-layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr); gap:20px; }
+.calendar-card { padding:21px; }
+.calendar-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.calendar-top h2 { font-size:18px; margin:0; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
+.day-head { text-align:center; color:#98999e; font-size:11px; padding:9px 0; }
+.day-cell { min-height:91px; background:#202124; border:1px solid #2c2d31; border-radius:8px; padding:9px 8px; font-size:12px; color:#d3d3d6; cursor:pointer; text-align:left; display:flex; flex-direction:column; align-items:flex-start; }
+.day-cell.dim { opacity:.36; }
+.day-cell.today { border-color:#c6c6cb; background:#292a2e; }
+.day-cell.selected { outline:2px solid #e6e6e8; outline-offset:1px; background:#34353a; }
+.day-cell .event-count { display:block; margin-top:7px; color:#bfc0c5; font-size:10px; }
+.progress-line { height:4px; background:#36373b; border-radius:5px; margin-top:10px; overflow:hidden; }
+.progress-line i { display:block; height:100%; background:#d0d0d4; }
+.dynamic-list { display:grid; gap:0; }
+.dynamic-empty { padding:16px 0; color:var(--muted); font-size:12px; }
+.dynamic-row { display:flex; align-items:center; gap:12px; padding:13px 0; border-top:1px solid var(--line); min-width:0; }
+.dynamic-row:first-child { border-top:0; }
+.dynamic-time { width:50px; flex-shrink:0; font-size:12px; color:#b8b9be; }
+.dynamic-main { flex:1; min-width:0; }
+.dynamic-main strong { display:block; font-size:13px; overflow-wrap:anywhere; }
+.dynamic-main small { display:block; color:var(--muted); margin-top:5px; line-height:1.5; }
+.dynamic-row.is-done .dynamic-main strong { text-decoration:line-through; color:#929398; }
+.priority-high { color:#f0c4c4 !important; }
+.row-actions { display:flex; gap:6px; flex-shrink:0; }
+.mini-action { border:1px solid #45464b; background:transparent; border-radius:18px; padding:7px 10px; font-size:11px; }
+.mini-action:hover { background:#292a2d; }
+.task-toggle { width:30px; height:30px; border:1px solid #777980; border-radius:50%; background:transparent; display:grid; place-items:center; flex-shrink:0; padding:0; }
+.task-toggle[aria-pressed="true"] { background:#e2e2e5; color:#17181a; border-color:#e2e2e5; }
+
+/* コーデ */
+.outfit-tool > p { line-height:1.8; }
+.outfit-controls { margin:17px 0; }
+.outfit-select { width:auto; min-width:150px; }
+.outfit-result { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px; }
+.outfit-piece { overflow:hidden; border:1px solid var(--line); border-radius:11px; background:var(--panel2); }
+.outfit-piece img { width:100%; height:220px; object-fit:cover; display:block; }
+.outfit-piece div { padding:11px; font-size:12px; }
+.outfit-piece strong { display:block; margin-bottom:5px; }
+
+/* クローゼット */
+.closet-form { margin-bottom:22px; }
+.closet-form > p { margin:0 0 16px; }
+.image-preview { width:150px; height:150px; object-fit:cover; border-radius:10px; border:1px solid var(--line); margin-top:5px; }
+.closet-filters { margin-bottom:16px; }
+.closet-layout { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.item-card { border:1px solid #2d2e32; border-radius:11px; overflow:hidden; background:var(--panel); }
+.closet-item-image { display:block; width:100%; height:210px; object-fit:cover; background:var(--panel2); }
+.item-info { padding:12px 13px 14px; }
+.item-name { font-size:13px; margin-bottom:6px; overflow-wrap:anywhere; }
+.item-detail { font-size:11px; color:var(--muted); }
+.item-actions { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.favorite-item { border:0; background:none; font-size:20px; padding:0 4px; color:#d6d6d9; }
+.favorite-item[aria-pressed="true"] { color:#f2b8b5; }
+.delete-item { border:1px solid #4b4c51; background:transparent; color:var(--muted); border-radius:20px; padding:7px 12px; font-size:11px; }
+.delete-item:hover { color:#fff; }
+
+/* プロフィール */
+.profile-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); gap:20px; }
+.profile-hero { display:flex; gap:20px; align-items:center; padding:25px; }
+.profile-avatar { width:92px; height:92px; border-radius:50%; background:#292a2e; border:1px solid #48494e; display:grid; place-items:center; font-size:37px; flex-shrink:0; }
+.profile-name { font-size:21px; margin-bottom:7px; }
+.style-tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; }
+.preference { padding:17px 0; border-top:1px solid var(--line); }
+.preference:first-of-type { border-top:0; }
+.preference-head { display:flex; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
+.swatches { display:flex; gap:8px; margin-top:10px; }
+.swatch { width:29px; height:29px; border-radius:50%; border:1px solid #555; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; border-top:1px solid var(--line); }
+.setting-row:first-of-type { border-top:0; }
+.setting-row strong { display:block; font-size:13px; margin-bottom:5px; }
+.setting-row span { display:block; font-size:11px; color:var(--muted); }
+.setting-select { width:auto; min-width:170px; font-size:12px; padding:9px 12px; }
+.setting-value { border:1px solid #414247; border-radius:7px; padding:9px 12px; color:#d1d1d5 !important; font-size:12px !important; }
+.about-text { line-height:1.9; font-size:13px; margin:0; }
+
+@media (max-width:1100px) {
+  .closet-layout { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .calendar-layout { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+  .topbar { align-items:flex-start; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-field-wide { grid-column:auto; }
+  .form-field input, .form-field select, .outfit-select { font-size:16px; min-height:44px; }
+  .closet-layout { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .closet-item-image { height:165px; }
+  .outfit-result { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .outfit-piece img { height:180px; }
+  .profile-layout { grid-template-columns:1fr; }
+  .calendar-card { overflow-x:auto; }
+  .calendar-grid { min-width:420px; gap:4px; }
+  .day-cell { min-height:62px; padding:5px; font-size:10px; }
+  .dynamic-row { align-items:flex-start; flex-wrap:wrap; }
+  .row-actions { margin-left:42px; }
+  .stat-row { gap:7px; }
+  .stat { padding:10px 8px; min-width:0; }
+  .stat strong { font-size:19px; overflow-wrap:anywhere; }
+}
+@media (max-width:450px) {
+  .topbar-actions { flex-direction:column; align-items:flex-end; }
+  .profile-hero { padding:18px; gap:13px; }
+  .profile-avatar { width:68px; height:68px; }
+  .setting-row { flex-direction:column; align-items:flex-start; }
+}

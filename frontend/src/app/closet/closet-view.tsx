@@ -1,0 +1,198 @@
+"use client";
+
+import { useRef, useState, type ChangeEvent } from "react";
+import { AppShell } from "@/components/app-shell";
+import { CATEGORIES, makeId, resizeImage, useCloset, type Category, type ClothingItem } from "@/lib/closet";
+
+const FILTERS = ["すべて", ...CATEGORIES] as const;
+type Filter = (typeof FILTERS)[number];
+
+const SAVE_ERROR = "保存容量が不足しています。写真を減らすか、画像サイズを小さくしてください。";
+
+export function ClosetView() {
+  const { items, ready, save } = useCloset();
+  const [image, setImage] = useState("");
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState<Category>("トップス");
+  const [color, setColor] = useState("");
+  const [message, setMessage] = useState("");
+  const [filter, setFilter] = useState<Filter>("すべて");
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const visible = filter === "すべて" ? items : items.filter((item) => item.category === filter);
+
+  async function handleImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setImage("");
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMessage("画像ファイルを選択してください。");
+      event.target.value = "";
+      return;
+    }
+    try {
+      setImage(await resizeImage(file));
+      setMessage("写真を読み込みました。");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "写真の読み込みに失敗しました。");
+    }
+  }
+
+  function addItem() {
+    const trimmed = name.trim();
+    if (!trimmed || !image) {
+      setMessage("写真とアイテム名を入力してください。");
+      return;
+    }
+    const item: ClothingItem = { id: makeId(), name: trimmed, category, color: color.trim(), image };
+    if (!save([...items, item])) {
+      setMessage(SAVE_ERROR);
+      return;
+    }
+    setName("");
+    setColor("");
+    setImage("");
+    if (fileInput.current) fileInput.current.value = "";
+    setMessage("登録しました。");
+  }
+
+  function toggleFavorite(target: ClothingItem) {
+    if (!save(items.map((item) => (item.id === target.id ? { ...item, favorite: !item.favorite } : item)))) {
+      setMessage(SAVE_ERROR);
+    }
+  }
+
+  function removeItem(target: ClothingItem) {
+    if (!confirm(`「${target.name}」を削除しますか？`)) return;
+    if (!save(items.filter((item) => item.id !== target.id))) setMessage(SAVE_ERROR);
+  }
+
+  return (
+    <AppShell
+      eyebrow="CLOSET / YOUR WARDROBE"
+      title="クローゼット"
+      subtitle="手持ちの服を整理して、新しい組み合わせを見つける。"
+    >
+      <section className="card closet-form">
+        <div className="card-head">
+          <h2>
+            <span>＋</span> 服を登録する
+          </h2>
+        </div>
+        <p className="muted small">写真を選び、アイテム情報を入力してください。</p>
+        <div className="form-grid">
+          <div className="form-field form-field-wide">
+            <label htmlFor="clothingImage">服の写真</label>
+            <input id="clothingImage" ref={fileInput} type="file" accept="image/*" onChange={handleImage} />
+            {/* 縮小した写真（data URL）を表示するだけなので next/image は使わない */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {image && <img className="image-preview" src={image} alt="選択した服のプレビュー" />}
+          </div>
+          <div className="form-field">
+            <label htmlFor="clothingName">アイテム名</label>
+            <input
+              id="clothingName"
+              type="text"
+              maxLength={50}
+              placeholder="例：白のオーバーサイズシャツ"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="clothingCategory">カテゴリー</label>
+            <select
+              id="clothingCategory"
+              value={category}
+              onChange={(event) => setCategory(event.target.value as Category)}
+            >
+              {CATEGORIES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="clothingColor">カラー</label>
+            <input
+              id="clothingColor"
+              type="text"
+              maxLength={30}
+              placeholder="例：BLACK"
+              value={color}
+              onChange={(event) => setColor(event.target.value)}
+            />
+          </div>
+          <div className="form-field form-field-wide form-actions">
+            <button type="button" className="chip active" onClick={addItem} disabled={!ready}>
+              ＋ 服を登録する
+            </button>
+            <span className="small muted" role="status">
+              {message}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="section-title">
+        <div>
+          <h2>MY CLOSET</h2>
+          <p>登録した服を一覧で管理できます。</p>
+        </div>
+        <span className="small muted">{items.length} ITEMS</span>
+      </div>
+
+      <div className="toolbar closet-filters">
+        {FILTERS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={`chip${filter === value ? " active" : ""}`}
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
+
+      {visible.length > 0 ? (
+        <div className="closet-layout">
+          {visible.map((item) => (
+            <article key={item.id} className="item-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="closet-item-image" src={item.image} alt={item.name} />
+              <div className="item-info">
+                <div className="item-name">{item.name}</div>
+                <div className="item-detail">{[item.color, item.category].filter(Boolean).join(" · ")}</div>
+                <div className="item-actions">
+                  <button
+                    type="button"
+                    className="favorite-item"
+                    aria-pressed={Boolean(item.favorite)}
+                    aria-label={item.favorite ? "お気に入りを解除" : "お気に入りにする"}
+                    onClick={() => toggleFavorite(item)}
+                  >
+                    {item.favorite ? "♥" : "♡"}
+                  </button>
+                  <button type="button" className="delete-item" onClick={() => removeItem(item)}>
+                    削除
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="empty-state">
+          {!ready
+            ? "読み込み中…"
+            : items.length > 0
+              ? "このカテゴリーにはまだ服がありません。"
+              : "まだ服が登録されていません。上のフォームから最初の1着を登録しましょう。"}
+        </p>
+      )}
+    </AppShell>
+  );
+}
