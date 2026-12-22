@@ -54,9 +54,6 @@ test("予定：DB の行を画面の形にする（終日なら time は null）
     title: "授業",
     date: "2026-12-22",
     time: "09:00",
-    endDate: "",
-    endTime: "",
-    location: "",
     memo: "",
     sceneTagIds: [],
   });
@@ -96,8 +93,6 @@ test("タスク：DB の行を画面の形にする", () => {
     due: "2026-12-25",
     priority: "high",
     done: false,
-    scheduleId: null,
-    memo: "",
     sceneTagIds: [],
   });
   assert.equal(taskFromRow({ ...row, due_at: null, completed_at: "2026-12-22T00:00:00Z" }).done, true);
@@ -118,19 +113,4 @@ test("id は正の整数だけ受け付ける", () => {
   assert.equal(parseId("0"), null);
   assert.equal(parseId("abc"), null);
   assert.equal(parseId("1.5"), null);
-});
-
-test("予定の場所と終了日時を保存する", () => {
-  const input = { title: "授業", date: "2026-12-22", time: "09:00", endDate: "2026-12-22", endTime: "10:30", location: "教室" };
-  assert.equal(scheduleInput(input).value.ends_at, "2026-12-22T01:30:00.000Z");
-  assert.equal(scheduleInput(input).value.location, "教室");
-  assert.ok(scheduleInput({ ...input, endTime: "08:00" }).error);
-  assert.ok(scheduleInput({ ...input, location: "あ".repeat(101) }).error);
-});
-
-test("タスクの関連予定とメモを保存する", () => {
-  assert.deepEqual(taskInput({ scheduleId: null, memo: "" }, { partial: true }).value, { schedule_id: null, memo: null });
-  assert.equal(taskInput({ title: "準備", scheduleId: 2, memo: "資料" }).value.schedule_id, 2);
-  assert.ok(taskInput({ title: "準備", scheduleId: -1 }).error);
-  assert.ok(taskInput({ title: "準備", memo: "あ".repeat(1001) }).error);
 });

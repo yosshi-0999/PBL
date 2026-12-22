@@ -12,9 +12,6 @@ export type Schedule = {
   title: string;
   date: string; // 日本時間の日付（YYYY-MM-DD）
   time: string | null; // 日本時間の時刻（HH:MM）。終日なら null
-  endDate: string;
-  endTime: string;
-  location: string;
   memo: string;
   sceneTagIds: number[]; // 付けた場面タグ
 };
@@ -25,13 +22,11 @@ export type Task = {
   due: string | null; // 期限の日付（YYYY-MM-DD）。なければ null
   priority: Priority;
   done: boolean;
-  scheduleId: number | null;
-  memo: string;
   sceneTagIds: number[]; // 付けた場面タグ
 };
 
-export type ScheduleInput = { title: string; date: string; time: string; endDate: string; endTime: string; location: string; memo: string; sceneTagIds: number[] };
-export type TaskInput = { title: string; due: string; priority: Priority; scheduleId: number | null; memo: string; sceneTagIds: number[] };
+export type ScheduleInput = { title: string; date: string; time: string; memo: string; sceneTagIds: number[] };
+export type TaskInput = { title: string; due: string; priority: Priority; sceneTagIds: number[] };
 
 export type PlannerData = { schedules: Schedule[]; tasks: Task[] };
 
