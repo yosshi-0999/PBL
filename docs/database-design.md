@@ -12,6 +12,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 4. `20261221000000_add_scene_system_tags.sql` … 場面タグの追加、場面の独自タグを作れなくする RLS、追加した場面タグの相性表
 5. `20261222000000_create_schedules_and_tasks.sql` … 予定 schedules・タスク tasks と、それぞれの場面タグ schedule_tags・task_tags の作成
 6. `20261222000100_add_task_priority.sql` … タスクに優先度 priority を追加
+7. `20261223000000_grant_tags_and_tag_compat.sql` … tags・tag_compat の権限（GRANT）
 
 実行したら `backend/.env` に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` を設定する（`backend/.env.example` 参照）。
 
@@ -66,6 +67,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 
 - システムタグはアプリから変更できず、SQL で管理する。
 - 場面タグは予定・タスクに付けるタグで、ユーザーは用意されたものから選ぶだけにしている。
+- 権限（`GRANT`）：読み取りは未ログイン（`anon`）とログイン中（`authenticated`）の両方、追加・更新・削除はログイン中だけに付ける。`GET /api/tags` はログインなしでも使うため。どの行を扱えるかは上の RLS で絞る。
 
 #### システムタグの初期データ
 
@@ -92,6 +94,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 - 主キーは `(scene_tag_id, item_tag_id)`。同じ組み合わせは1行だけ。
 - タグを削除すると、そのタグを使った行も削除される。
 - RLS：誰でも読める。変更はアプリからはできず、SQL で管理する。
+- 権限（`GRANT`）：読み取りだけを `anon` と `authenticated` に付ける。
 
 #### 初期データ（仮。チームで調整する）
 
@@ -178,4 +181,5 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 | schedule_tags・task_tags | 自分の行だけ読み取り・追加・削除 | 使えない |
 
 - 権限（`GRANT`）はマイグレーションに書いてある。Supabase の「新しいテーブルへの API アクセスを自動で付与」がオフのプロジェクトでも動く。
+- 今後テーブルを作るときも、マイグレーションに `GRANT` を書く（自動の付与に頼らない）。
 - `updated_at` の自動更新には `public.set_updated_at()` を使う。今後のテーブルでも使い回せる。
