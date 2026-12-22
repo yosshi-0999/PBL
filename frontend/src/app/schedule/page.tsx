@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getPlanner, toErrorMessage } from "@/lib/api";
+import { getPlanner, getTagOptions, toErrorMessage } from "@/lib/api";
 import type { PlannerData } from "@/lib/planner-types";
 import { ScheduleView } from "./schedule-view";
 
@@ -20,10 +20,12 @@ async function PlannerLoader() {
   await connection();
   let data: PlannerData = { schedules: [], tasks: [] };
   let loadError = "";
+  const sceneTagsPromise = getTagOptions("scene"); // 予定・タスクと並行して読む
   try {
     data = await getPlanner();
   } catch (error) {
     loadError = toErrorMessage(error);
   }
-  return <ScheduleView initialData={data} loadError={loadError} />;
+  const sceneTags = await sceneTagsPromise;
+  return <ScheduleView initialData={data} loadError={loadError} sceneTags={sceneTags ?? []} />;
 }

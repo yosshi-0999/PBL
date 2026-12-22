@@ -4,6 +4,7 @@ import tagsRouter from "./routes/tags.js";
 import meRouter from "./routes/me.js";
 import schedulesRouter from "./routes/schedules.js";
 import tasksRouter from "./routes/tasks.js";
+import suggestionsRouter from "./routes/suggestions.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -19,6 +20,7 @@ app.use("/api/tags", tagsRouter);
 app.use("/api/me", meRouter);
 app.use("/api/schedules", schedulesRouter);
 app.use("/api/tasks", tasksRouter);
+app.use("/api/suggestions", suggestionsRouter);
 
 // エラー時は中身をログに出し、クライアントには共通のメッセージだけ返す
 app.use((err, req, res, next) => {

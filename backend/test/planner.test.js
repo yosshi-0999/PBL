@@ -4,6 +4,7 @@ import {
   isoToJst,
   jstToIso,
   parseId,
+  parseSceneTagIds,
   scheduleFromRow,
   scheduleInput,
   taskFromRow,
@@ -48,8 +49,16 @@ test("予定：予定名がない・日付がおかしいときはエラー", ()
 
 test("予定：DB の行を画面の形にする（終日なら time は null）", () => {
   const row = { id: 1, title: "授業", starts_at: "2026-12-22T00:00:00+00:00", is_all_day: false, memo: null };
-  assert.deepEqual(scheduleFromRow(row), { id: 1, title: "授業", date: "2026-12-22", time: "09:00", memo: "" });
+  assert.deepEqual(scheduleFromRow(row), {
+    id: 1,
+    title: "授業",
+    date: "2026-12-22",
+    time: "09:00",
+    memo: "",
+    sceneTagIds: [],
+  });
   assert.equal(scheduleFromRow({ ...row, is_all_day: true }).time, null);
+  assert.deepEqual(scheduleFromRow(row, [6, 7]).sceneTagIds, [6, 7]);
 });
 
 test("タスク：追加の入力。優先度を省略すると normal", () => {
@@ -78,8 +87,25 @@ test("タスク：おかしい値はエラー", () => {
 
 test("タスク：DB の行を画面の形にする", () => {
   const row = { id: 3, title: "持ち物", due_at: "2026-12-24T15:00:00+00:00", priority: "high", completed_at: null };
-  assert.deepEqual(taskFromRow(row), { id: 3, title: "持ち物", due: "2026-12-25", priority: "high", done: false });
+  assert.deepEqual(taskFromRow(row), {
+    id: 3,
+    title: "持ち物",
+    due: "2026-12-25",
+    priority: "high",
+    done: false,
+    sceneTagIds: [],
+  });
   assert.equal(taskFromRow({ ...row, due_at: null, completed_at: "2026-12-22T00:00:00Z" }).done, true);
+});
+
+test("場面タグ：id の配列だけ受け付け、重複はまとめる。省略なら undefined（変更しない）", () => {
+  assert.deepEqual(parseSceneTagIds([3, 3, 7]), { tagIds: [3, 7] });
+  assert.deepEqual(parseSceneTagIds([]), { tagIds: [] });
+  assert.deepEqual(parseSceneTagIds(undefined), { tagIds: undefined });
+  assert.ok(parseSceneTagIds("3").error);
+  assert.ok(parseSceneTagIds([0]).error);
+  assert.ok(parseSceneTagIds(["3"]).error);
+  assert.ok(parseSceneTagIds([1, 2, 3, 4, 5, 6]).error);
 });
 
 test("id は正の整数だけ受け付ける", () => {

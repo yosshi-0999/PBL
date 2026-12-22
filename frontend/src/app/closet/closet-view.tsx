@@ -3,14 +3,17 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CATEGORIES, makeId, resizeImage, useCloset, type Category, type ClothingItem } from "@/lib/closet";
+import type { TagOption } from "@/lib/planner-types";
 
 const FILTERS = ["すべて", ...CATEGORIES] as const;
 type Filter = (typeof FILTERS)[number];
 
 const SAVE_ERROR = "保存容量が不足しています。写真を減らすか、画像サイズを小さくしてください。";
 
-export function ClosetView() {
+// itemTags は服の種類（服タグ）の一覧。バックエンドから読めなければ null（種類は選べない）
+export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
   const { items, ready, save } = useCloset();
+  const [typeId, setTypeId] = useState("");
   const [image, setImage] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState<Category>("トップス");
@@ -44,13 +47,21 @@ export function ClosetView() {
       setMessage("写真とアイテム名を入力してください。");
       return;
     }
-    const item: ClothingItem = { id: makeId(), name: trimmed, category, color: color.trim(), image };
+    const item: ClothingItem = {
+      id: makeId(),
+      name: trimmed,
+      category,
+      color: color.trim(),
+      image,
+      tagIds: typeId ? [Number(typeId)] : [],
+    };
     if (!save([...items, item])) {
       setMessage(SAVE_ERROR);
       return;
     }
     setName("");
     setColor("");
+    setTypeId("");
     setImage("");
     if (fileInput.current) fileInput.current.value = "";
     setMessage("登録しました。");
@@ -61,6 +72,15 @@ export function ClosetView() {
       setMessage(SAVE_ERROR);
     }
   }
+
+  // 服の種類を変える（前に登録した服にもあとから付けられる）
+  function changeType(target: ClothingItem, value: string) {
+    const tagIds = value ? [Number(value)] : [];
+    if (!save(items.map((item) => (item.id === target.id ? { ...item, tagIds } : item)))) setMessage(SAVE_ERROR);
+  }
+
+  const typeName = (item: ClothingItem) =>
+    itemTags?.find((tag) => tag.id === item.tagIds?.[0])?.name ?? "";
 
   function removeItem(target: ClothingItem) {
     if (!confirm(`「${target.name}」を削除しますか？`)) return;
@@ -114,6 +134,21 @@ export function ClosetView() {
             </select>
           </div>
           <div className="form-field">
+            <label htmlFor="clothingType">服の種類（コーデ提案に使います）</label>
+            {itemTags ? (
+              <select id="clothingType" value={typeId} onChange={(event) => setTypeId(event.target.value)}>
+                <option value="">選ばない</option>
+                {itemTags.map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="small muted">服の種類を読み込めませんでした（バックエンドが起動しているか確認してください）</span>
+            )}
+          </div>
+          <div className="form-field">
             <label htmlFor="clothingColor">カラー</label>
             <input
               id="clothingColor"
@@ -165,7 +200,24 @@ export function ClosetView() {
               <img className="closet-item-image" src={item.image} alt={item.name} />
               <div className="item-info">
                 <div className="item-name">{item.name}</div>
-                <div className="item-detail">{[item.color, item.category].filter(Boolean).join(" · ")}</div>
+                <div className="item-detail">
+                  {[item.color, item.category, typeName(item)].filter(Boolean).join(" · ")}
+                </div>
+                {itemTags && (
+                  <select
+                    className="item-type-select"
+                    aria-label={`「${item.name}」の服の種類`}
+                    value={item.tagIds?.[0] ?? ""}
+                    onChange={(event) => changeType(item, event.target.value)}
+                  >
+                    <option value="">種類：未設定</option>
+                    {itemTags.map((tag) => (
+                      <option key={tag.id} value={tag.id}>
+                        種類：{tag.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <div className="item-actions">
                   <button
                     type="button"

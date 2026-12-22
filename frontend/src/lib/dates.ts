@@ -10,6 +10,12 @@ export function isoDate(year: number, monthIndex: number, day: number) {
   return date.toISOString().slice(0, 10);
 }
 
+// 例：addDays("2026-12-31", 1) → "2027-01-01"
+export function addDays(value: string, days: number) {
+  const [year, month, day] = value.split("-").map(Number);
+  return isoDate(year, month - 1, day + days);
+}
+
 function toDate(value: string) {
   return new Date(`${value}T00:00:00+09:00`);
 }

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { PlannerData, Schedule, Task } from "./planner-types";
+import type { PlannerData, Schedule, TagOption, Task } from "./planner-types";
 
 // バックエンド（Express）を呼ぶための関数。Server Component・Server Action から使う。
 // Next.js のサーバーから呼ぶので、ブラウザの CORS の制限は受けない。
@@ -54,7 +54,18 @@ export type Tag = {
 
 export const getMe = () => backendFetch<Me>("/api/me");
 
-export const getTags = () => backendFetch<{ tags: Tag[] }>("/api/tags");
+export const getTags = (type?: Tag["type"]) =>
+  backendFetch<{ tags: Tag[] }>(type ? `/api/tags?type=${type}` : "/api/tags");
+
+// 画面で選ぶためのタグの一覧（id と名前だけ）。読めなければ null
+export async function getTagOptions(type: Tag["type"]): Promise<TagOption[] | null> {
+  try {
+    const { tags } = await getTags(type);
+    return tags.map(({ id, name }) => ({ id, name }));
+  } catch {
+    return null;
+  }
+}
 
 // --- 予定・タスク（型は planner-types.ts。画面からも使うので分けてある） ---
 
