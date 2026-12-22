@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 import { AppShell } from "@/components/app-shell";
 import {
+  MAX_SCENE_TAGS,
   PRIORITY_LABELS,
   type PlannerData,
   type Priority,
   type Schedule,
   type ScheduleInput,
+  type TagOption,
   type Task,
   type TaskInput,
 } from "@/lib/planner-types";
@@ -36,7 +38,49 @@ function sortTasks(items: Task[]) {
   );
 }
 
-export function ScheduleView({ initialData, loadError }: { initialData: PlannerData; loadError: string }) {
+// 場面（授業・面接など）を選ぶチップ。コーデ提案の点数に使う
+function ScenePicker({
+  sceneTags,
+  value,
+  onChange,
+}: {
+  sceneTags: TagOption[];
+  value: number[];
+  onChange: (next: number[]) => void;
+}) {
+  if (sceneTags.length === 0) {
+    return <span className="small muted">場面を読み込めませんでした（バックエンドが起動しているか確認してください）</span>;
+  }
+  return (
+    <div className="scene-picker" role="group" aria-label="場面">
+      {sceneTags.map((tag) => {
+        const selected = value.includes(tag.id);
+        return (
+          <button
+            key={tag.id}
+            type="button"
+            className={`chip${selected ? " active" : ""}`}
+            aria-pressed={selected}
+            disabled={!selected && value.length >= MAX_SCENE_TAGS}
+            onClick={() => onChange(selected ? value.filter((id) => id !== tag.id) : [...value, tag.id])}
+          >
+            {tag.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ScheduleView({
+  initialData,
+  loadError,
+  sceneTags,
+}: {
+  initialData: PlannerData;
+  loadError: string;
+  sceneTags: TagOption[];
+}) {
   const today = todayJst();
   const [data, setData] = useState(initialData);
   const [error, setError] = useState(loadError);
@@ -53,6 +97,8 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
   const schedules = sortSchedules(data.schedules);
   const tasks = sortTasks(data.tasks);
   const doneCount = data.tasks.filter((task) => task.done).length;
+  const sceneNames = (ids: number[]) =>
+    ids.map((id) => sceneTags.find((tag) => tag.id === id)?.name).filter(Boolean).join("・");
 
   // Server Action を呼び、成功したら最新のデータで表示を更新する
   function apply(action: () => Promise<PlannerResult>, onDone?: () => void, setMessage = setError) {
@@ -73,8 +119,15 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
     setEventMessage("");
     setEventForm(
       item
-        ? { id: item.id, title: item.title, date: item.date, time: item.time ?? "", memo: item.memo }
-        : { id: null, title: "", date, time: "09:00", memo: "" },
+        ? {
+            id: item.id,
+            title: item.title,
+            date: item.date,
+            time: item.time ?? "",
+            memo: item.memo,
+            sceneTagIds: item.sceneTagIds,
+          }
+        : { id: null, title: "", date, time: "09:00", memo: "", sceneTagIds: [] },
     );
   }
 
@@ -98,8 +151,8 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
     setTaskMessage("");
     setTaskForm(
       item
-        ? { id: item.id, title: item.title, due: item.due ?? "", priority: item.priority }
-        : { id: null, title: "", due: "", priority: "normal" },
+        ? { id: item.id, title: item.title, due: item.due ?? "", priority: item.priority, sceneTagIds: item.sceneTagIds }
+        : { id: null, title: "", due: "", priority: "normal", sceneTagIds: [] },
     );
   }
 
@@ -138,7 +191,7 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
       <div className="dynamic-time">{item.time ?? "終日"}</div>
       <div className="dynamic-main">
         <strong>{item.title}</strong>
-        <small>{[formatShortDate(item.date), item.memo].filter(Boolean).join(" ・ ")}</small>
+        <small>{[formatShortDate(item.date), sceneNames(item.sceneTagIds), item.memo].filter(Boolean).join(" ・ ")}</small>
       </div>
       <div className="row-actions">
         <button type="button" className="mini-action" onClick={() => openEventForm(item)} disabled={pending}>
@@ -301,6 +354,14 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
                 onChange={(event) => setEventForm({ ...eventForm, memo: event.target.value })}
               />
             </div>
+            <div className="form-field form-field-wide">
+              <span className="field-label">場面（コーデ提案に使います。{MAX_SCENE_TAGS}つまで）</span>
+              <ScenePicker
+                sceneTags={sceneTags}
+                value={eventForm.sceneTagIds}
+                onChange={(sceneTagIds) => setEventForm({ ...eventForm, sceneTagIds })}
+              />
+            </div>
             <div className="form-field form-field-wide form-actions">
               <button type="button" className="chip active" onClick={submitEvent} disabled={pending}>
                 {eventForm.id === null ? "予定を保存" : "変更を保存"}
@@ -379,6 +440,14 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
                 <option value="low">低</option>
               </select>
             </div>
+            <div className="form-field form-field-wide">
+              <span className="field-label">場面（コーデ提案に使います。{MAX_SCENE_TAGS}つまで）</span>
+              <ScenePicker
+                sceneTags={sceneTags}
+                value={taskForm.sceneTagIds}
+                onChange={(sceneTagIds) => setTaskForm({ ...taskForm, sceneTagIds })}
+              />
+            </div>
             <div className="form-field form-field-wide form-actions">
               <button type="button" className="chip active" onClick={submitTask} disabled={pending}>
                 {taskForm.id === null ? "タスクを保存" : "変更を保存"}
@@ -419,6 +488,7 @@ export function ScheduleView({ initialData, loadError }: { initialData: PlannerD
                   <small className={item.priority === "high" ? "priority-high" : undefined}>
                     {item.due ? `期限：${formatShortDate(item.due)}` : "期限なし"} ・ 優先度：
                     {PRIORITY_LABELS[item.priority]}
+                    {item.sceneTagIds.length > 0 && ` ・ 場面：${sceneNames(item.sceneTagIds)}`}
                   </small>
                 </div>
                 <div className="row-actions">

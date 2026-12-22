@@ -36,6 +36,20 @@ function checkTitle(value, label) {
   return { title };
 }
 
+// 予定・タスクに付ける場面タグの id の一覧をチェックする。重複は1つにまとめる。
+// 送られてこなければ { tagIds: undefined }（タグは変更しない）。おかしければ { error }
+export const MAX_SCENE_TAGS = 5;
+
+export function parseSceneTagIds(value) {
+  if (value === undefined) return { tagIds: undefined };
+  const message = "sceneTagIds はタグの id の配列にしてください";
+  if (!Array.isArray(value)) return { error: message };
+  const tagIds = [...new Set(value)];
+  if (!tagIds.every((id) => Number.isSafeInteger(id) && id > 0)) return { error: message };
+  if (tagIds.length > MAX_SCENE_TAGS) return { error: `場面は${MAX_SCENE_TAGS}つまでにしてください` };
+  return { tagIds };
+}
+
 function checkMemo(value) {
   const memo = text(value);
   if (memo.length > 1000) return { error: "メモは1000文字までにしてください" };
@@ -48,10 +62,10 @@ function checkMemo(value) {
 
 export const SCHEDULE_COLUMNS = "id, title, starts_at, is_all_day, memo";
 
-// DB の行 → 画面の形 { id, title, date, time（終日なら null）, memo }
-export function scheduleFromRow(row) {
+// DB の行 → 画面の形 { id, title, date, time（終日なら null）, memo, sceneTagIds }
+export function scheduleFromRow(row, sceneTagIds = []) {
   const { date, time } = isoToJst(row.starts_at);
-  return { id: row.id, title: row.title, date, time: row.is_all_day ? null : time, memo: row.memo ?? "" };
+  return { id: row.id, title: row.title, date, time: row.is_all_day ? null : time, memo: row.memo ?? "", sceneTagIds };
 }
 
 // 画面の形 { title, date, time?, memo? } → DB に書く値。おかしければ { error }
@@ -75,14 +89,15 @@ export function scheduleInput(body = {}) {
 
 export const TASK_COLUMNS = "id, title, due_at, priority, completed_at";
 
-// DB の行 → 画面の形 { id, title, due（日付。なければ null）, priority, done }
-export function taskFromRow(row) {
+// DB の行 → 画面の形 { id, title, due（日付。なければ null）, priority, done, sceneTagIds }
+export function taskFromRow(row, sceneTagIds = []) {
   return {
     id: row.id,
     title: row.title,
     due: row.due_at ? isoToJst(row.due_at).date : null,
     priority: row.priority,
     done: row.completed_at !== null,
+    sceneTagIds,
   };
 }
 

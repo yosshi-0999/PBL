@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { parseJson, storageKey, useStoredString, useUserId, writeStored } from "./local-store";
+import type { ItemSuggestion } from "./outfit-types";
 
 // クローゼットの服。服のテーブル（#5）ができるまでは、ブラウザにユーザーごとに保存する。
 
@@ -15,6 +16,7 @@ export type ClothingItem = {
   color: string;
   image: string; // 縮小した写真（data URL）
   favorite?: boolean;
+  tagIds?: number[]; // 服の種類（服タグの id）。コーデ提案の点数に使う。前に登録した服にはない
 };
 
 export function useCloset() {
@@ -48,12 +50,22 @@ export function closetStats(items: ClothingItem[]) {
   };
 }
 
-// カテゴリーごとに1着ずつ選んで組み合わせる（HTML の試作と同じ、ランダムに選ぶ方式）
-export function pickOutfit(items: ClothingItem[]) {
-  const selected: ClothingItem[] = [];
+export type OutfitPiece = { item: ClothingItem; suggestion: ItemSuggestion };
+
+// カテゴリーごとに、点数がいちばん高い服を1着ずつ選んで組み合わせる。
+// 同点が複数あればその中からランダムに選ぶ（押すたびに違う組み合わせが出る）。禁止の服は選ばない。
+export function buildOutfit(items: ClothingItem[], suggestions: ItemSuggestion[]): OutfitPiece[] {
+  const byId = new Map(suggestions.map((suggestion) => [suggestion.id, suggestion]));
+  const selected: OutfitPiece[] = [];
   for (const category of CATEGORIES) {
-    const choices = items.filter((item) => item.category === category);
-    if (choices.length) selected.push(choices[Math.floor(Math.random() * choices.length)]);
+    const choices = items
+      .filter((item) => item.category === category)
+      .map((item) => ({ item, suggestion: byId.get(item.id) }))
+      .filter((piece): piece is OutfitPiece => piece.suggestion !== undefined && !piece.suggestion.forbidden);
+    if (choices.length === 0) continue;
+    const best = Math.max(...choices.map((piece) => piece.suggestion.score));
+    const top = choices.filter((piece) => piece.suggestion.score === best);
+    selected.push(top[Math.floor(Math.random() * top.length)]);
   }
   return selected;
 }
