@@ -37,7 +37,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 
 新しい場面や服の種類が増えたら、`tags` と `tag_compat` に行を足すだけで対応する。
 
-> `schedule_tags`・`task_tags` は作成済み。残りの 2 と 4 のテーブル（`clothes_tags`、`user_style_tags`、`feedback`）は、服・ユーザーのテーブルができてから作る。
+> `schedule_tags`・`task_tags` の定義はマイグレーションにある。`clothes_tags` の定義は服テーブル作成後に適用する。`user_style_tags`・`feedback` は別途作成する。
 
 ## テーブル
 
@@ -172,6 +172,21 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 - 予定・タスクを持ち主と組み合わせて参照するので、他人の予定・タスクには付けられない。
 - 予定・タスク・タグを削除すると、その行も削除される。
 - タグの付け外しは追加と削除で行う（更新はしない）。
+
+### clothes_tags（服 × 服タグ）
+
+`clothes` と `tags` の対応を保存する。`clothes` 作成後に `20261224000000_create_clothes_tags.sql` を適用する。
+
+| カラム | 型 | 説明 |
+| --- | --- | --- |
+| clothes_id | bigint | 服の ID |
+| user_id | uuid | 服の持ち主。省略すると `auth.uid()` を使用 |
+| tag_id | bigint | `tags.id` |
+| tag_type | text | 常に `item` |
+| created_at | timestamptz | タグを付けた日時 |
+
+- 主キーは `(clothes_id, tag_id)`。服とタグを削除すると対応する行も削除される。
+- 服は持ち主と組み合わせて参照し、タグは `item` の種類と組み合わせて参照する。
 
 ### 予定・タスクのアクセス制御（RLS と権限）
 

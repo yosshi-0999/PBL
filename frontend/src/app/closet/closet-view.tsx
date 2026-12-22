@@ -15,29 +15,41 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
   const { items, ready, save } = useCloset();
   const [typeId, setTypeId] = useState("");
   const [image, setImage] = useState("");
+  const [imageLoading, setImageLoading] = useState(false);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<Category>("トップス");
   const [color, setColor] = useState("");
   const [message, setMessage] = useState("");
   const [filter, setFilter] = useState<Filter>("すべて");
   const fileInput = useRef<HTMLInputElement>(null);
+  const imageRequest = useRef(0);
 
   const visible = filter === "すべて" ? items : items.filter((item) => item.category === filter);
 
   async function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    const request = ++imageRequest.current;
     setImage("");
+    setImageLoading(false);
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setMessage("画像ファイルを選択してください。");
       event.target.value = "";
       return;
     }
+    setImageLoading(true);
+    setMessage("写真を読み込み中です。");
     try {
-      setImage(await resizeImage(file));
+      const resized = await resizeImage(file);
+      if (request !== imageRequest.current) return;
+      setImage(resized);
       setMessage("写真を読み込みました。");
     } catch (error) {
+      if (request !== imageRequest.current) return;
       setMessage(error instanceof Error ? error.message : "写真の読み込みに失敗しました。");
+      if (fileInput.current) fileInput.current.value = "";
+    } finally {
+      if (request === imageRequest.current) setImageLoading(false);
     }
   }
 
@@ -160,7 +172,7 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
             />
           </div>
           <div className="form-field form-field-wide form-actions">
-            <button type="button" className="chip active" onClick={addItem} disabled={!ready}>
+            <button type="button" className="chip active" onClick={addItem} disabled={!ready || imageLoading}>
               ＋ 服を登録する
             </button>
             <span className="small muted" role="status">
