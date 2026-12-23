@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
-import { parseJson, storageKey, useStoredString, useUserId, writeStored } from "./local-store";
+import { useEffect, useSyncExternalStore } from "react";
+import { useUserId } from "./local-store";
+import { createClothing, deleteClothing, listClothes, updateClothing } from "./closet-actions";
 import type { ItemSuggestion } from "./outfit-types";
 
-// クローゼットの服。服のテーブル（#5）ができるまでは、ブラウザにユーザーごとに保存する。
+// クローゼットの服。写真は Storage、服の情報は DB に保存する。
 
 export const CATEGORIES = ["トップス", "ボトムス", "アウター", "靴", "小物"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -14,25 +15,64 @@ export type ClothingItem = {
   name: string;
   category: Category;
   color: string;
-  image: string; // 縮小した写真（data URL）
+  image: string; // 表示用の写真 URL
   favorite?: boolean;
   tagIds?: number[]; // 服の種類（服タグの id）。コーデ提案の点数に使う。前に登録した服にはない
 };
 
+type ClosetState = { items: ClothingItem[]; ready: boolean; error: string };
+const initial: ClosetState = { items: [], ready: false, error: "" };
+const states = new Map<string, ClosetState>();
+const loading = new Set<string>();
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+function publish(userId: string, state: ClosetState) {
+  states.set(userId, state);
+  listeners.forEach((listener) => listener());
+}
+async function loadCloset(userId: string) {
+  if (loading.has(userId)) return;
+  loading.add(userId);
+  const result = await listClothes();
+  loading.delete(userId);
+  publish(userId, result.ok ? { items: result.data.clothes, ready: true, error: "" } : { items: [], ready: true, error: result.error });
+}
+
 export function useCloset() {
   const userId = useUserId();
-  const key = userId ? storageKey("clothes", userId) : null;
-  const raw = useStoredString(key);
+  const state = useSyncExternalStore(subscribe, () => userId ? states.get(userId) ?? initial : initial, () => initial);
+  useEffect(() => {
+    if (userId) void loadCloset(userId);
+  }, [userId]);
 
-  const items = useMemo(() => {
-    const value = parseJson<unknown>(raw, []);
-    return Array.isArray(value) ? (value as ClothingItem[]) : [];
-  }, [raw]);
-
-  // 保存できたら true。容量オーバーなどで保存できなければ false。
-  const save = (next: ClothingItem[]) => (key ? writeStored(key, JSON.stringify(next)) : false);
-
-  return { items, ready: key !== null, save };
+  async function add(input: Omit<ClothingItem, "id">) {
+    if (!userId) return "ログインが必要です。";
+    const result = await createClothing(input);
+    if (!result.ok) return result.error;
+    const current = states.get(userId) ?? initial;
+    publish(userId, { ...current, items: [result.data.clothes, ...current.items], error: "" });
+    return "";
+  }
+  async function update(id: string, input: { favorite?: boolean; tagIds?: number[] }) {
+    if (!userId) return "ログインが必要です。";
+    const result = await updateClothing(id, input);
+    if (!result.ok) return result.error;
+    const current = states.get(userId) ?? initial;
+    publish(userId, { ...current, items: current.items.map((item) => item.id === id ? result.data.clothes : item) });
+    return "";
+  }
+  async function remove(id: string) {
+    if (!userId) return "ログインが必要です。";
+    const result = await deleteClothing(id);
+    if (!result.ok) return result.error;
+    const current = states.get(userId) ?? initial;
+    publish(userId, { ...current, items: current.items.filter((item) => item.id !== id) });
+    return "";
+  }
+  return { ...state, add, update, remove };
 }
 
 // ホームの MY CLOSET に出す数字

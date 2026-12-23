@@ -79,5 +79,9 @@ npm run dev:frontend  # http://localhost:3000
 | `PATCH /api/tasks/:id` | 必須 | タスクを変更する。送った項目だけ変わる。body: `{ title?, due?, priority?, done?, scheduleId?, memo?, sceneTagIds? }` |
 | `DELETE /api/tasks/:id` | 必須 | タスクを削除する |
 | `POST /api/suggestions` | 必須 | コーデ提案の点数。body: `{ date, items: [{ id, category, tagIds }], sceneTagIds?, weather?: { maxTemp, precipitation } }`。`sceneTagIds` を省くとその日の予定・タスクの場面を使う（計算は `docs/scoring.md`） |
+| `GET /api/clothes` | 必須 | 登録した服を取得する |
+| `POST /api/clothes` | 必須 | 服を登録する。body: `{ name, category, color?, image, tagIds? }`。`image` は JPEG の data URL |
+| `PATCH /api/clothes/:id` | 必須 | お気に入り・服タグを変更する。body: `{ favorite?, tagIds? }` |
+| `DELETE /api/clothes/:id` | 必須 | 服を削除する |
 
 ログインが必要な API は `Authorization: Bearer <アクセストークン>` を付けて呼ぶ。フロントエンドからは `frontend/src/lib/api.ts` の `backendFetch` を使う。
