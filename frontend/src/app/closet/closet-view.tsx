@@ -2,61 +2,74 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/app-shell";
-import { CATEGORIES, makeId, resizeImage, useCloset, type Category, type ClothingItem } from "@/lib/closet";
+import { CATEGORIES, resizeImage, useCloset, type Category, type ClothingItem } from "@/lib/closet";
 import type { TagOption } from "@/lib/planner-types";
 
 const FILTERS = ["すべて", ...CATEGORIES] as const;
 type Filter = (typeof FILTERS)[number];
 
-const SAVE_ERROR = "保存容量が不足しています。写真を減らすか、画像サイズを小さくしてください。";
-
 // itemTags は服の種類（服タグ）の一覧。バックエンドから読めなければ null（種類は選べない）
 export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
-  const { items, ready, save } = useCloset();
+  const { items, ready, error, add, update, remove } = useCloset();
   const [typeId, setTypeId] = useState("");
   const [image, setImage] = useState("");
+  const [imageLoading, setImageLoading] = useState(false);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<Category>("トップス");
   const [color, setColor] = useState("");
   const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState<Filter>("すべて");
   const fileInput = useRef<HTMLInputElement>(null);
+  const imageRequest = useRef(0);
 
   const visible = filter === "すべて" ? items : items.filter((item) => item.category === filter);
 
   async function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    const request = ++imageRequest.current;
     setImage("");
+    setImageLoading(false);
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setMessage("画像ファイルを選択してください。");
       event.target.value = "";
       return;
     }
+    setImageLoading(true);
+    setMessage("写真を読み込み中です。");
     try {
-      setImage(await resizeImage(file));
+      const resized = await resizeImage(file);
+      if (request !== imageRequest.current) return;
+      setImage(resized);
       setMessage("写真を読み込みました。");
     } catch (error) {
+      if (request !== imageRequest.current) return;
       setMessage(error instanceof Error ? error.message : "写真の読み込みに失敗しました。");
+      if (fileInput.current) fileInput.current.value = "";
+    } finally {
+      if (request === imageRequest.current) setImageLoading(false);
     }
   }
 
-  function addItem() {
+  async function addItem() {
     const trimmed = name.trim();
     if (!trimmed || !image) {
       setMessage("写真とアイテム名を入力してください。");
       return;
     }
-    const item: ClothingItem = {
-      id: makeId(),
+    const item = {
       name: trimmed,
       category,
       color: color.trim(),
       image,
       tagIds: typeId ? [Number(typeId)] : [],
     };
-    if (!save([...items, item])) {
-      setMessage(SAVE_ERROR);
+    setSaving(true);
+    const failure = await add(item);
+    setSaving(false);
+    if (failure) {
+      setMessage(failure);
       return;
     }
     setName("");
@@ -67,24 +80,31 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
     setMessage("登録しました。");
   }
 
-  function toggleFavorite(target: ClothingItem) {
-    if (!save(items.map((item) => (item.id === target.id ? { ...item, favorite: !item.favorite } : item)))) {
-      setMessage(SAVE_ERROR);
-    }
+  async function toggleFavorite(target: ClothingItem) {
+    setSaving(true);
+    const failure = await update(target.id, { favorite: !target.favorite });
+    setSaving(false);
+    if (failure) setMessage(failure);
   }
 
   // 服の種類を変える（前に登録した服にもあとから付けられる）
-  function changeType(target: ClothingItem, value: string) {
+  async function changeType(target: ClothingItem, value: string) {
     const tagIds = value ? [Number(value)] : [];
-    if (!save(items.map((item) => (item.id === target.id ? { ...item, tagIds } : item)))) setMessage(SAVE_ERROR);
+    setSaving(true);
+    const failure = await update(target.id, { tagIds });
+    setSaving(false);
+    if (failure) setMessage(failure);
   }
 
   const typeName = (item: ClothingItem) =>
     itemTags?.find((tag) => tag.id === item.tagIds?.[0])?.name ?? "";
 
-  function removeItem(target: ClothingItem) {
+  async function removeItem(target: ClothingItem) {
     if (!confirm(`「${target.name}」を削除しますか？`)) return;
-    if (!save(items.filter((item) => item.id !== target.id))) setMessage(SAVE_ERROR);
+    setSaving(true);
+    const failure = await remove(target.id);
+    setSaving(false);
+    if (failure) setMessage(failure);
   }
 
   return (
@@ -160,11 +180,11 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
             />
           </div>
           <div className="form-field form-field-wide form-actions">
-            <button type="button" className="chip active" onClick={addItem} disabled={!ready}>
+            <button type="button" className="chip active" onClick={addItem} disabled={!ready || imageLoading || saving}>
               ＋ 服を登録する
             </button>
             <span className="small muted" role="status">
-              {message}
+              {message || error}
             </span>
           </div>
         </div>
@@ -206,6 +226,7 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
                 {itemTags && (
                   <select
                     className="item-type-select"
+                    disabled={saving}
                     aria-label={`「${item.name}」の服の種類`}
                     value={item.tagIds?.[0] ?? ""}
                     onChange={(event) => changeType(item, event.target.value)}
@@ -222,13 +243,14 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
                   <button
                     type="button"
                     className="favorite-item"
+                    disabled={saving}
                     aria-pressed={Boolean(item.favorite)}
                     aria-label={item.favorite ? "お気に入りを解除" : "お気に入りにする"}
                     onClick={() => toggleFavorite(item)}
                   >
                     {item.favorite ? "♥" : "♡"}
                   </button>
-                  <button type="button" className="delete-item" onClick={() => removeItem(item)}>
+                  <button type="button" className="delete-item" disabled={saving} onClick={() => removeItem(item)}>
                     削除
                   </button>
                 </div>
@@ -238,7 +260,7 @@ export function ClosetView({ itemTags }: { itemTags: TagOption[] | null }) {
         </div>
       ) : (
         <p className="empty-state">
-          {!ready
+          {error ? "服を読み込めませんでした。" : !ready
             ? "読み込み中…"
             : items.length > 0
               ? "このカテゴリーにはまだ服がありません。"

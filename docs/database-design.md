@@ -13,6 +13,12 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 5. `20261222000000_create_schedules_and_tasks.sql` … 予定 schedules・タスク tasks と、それぞれの場面タグ schedule_tags・task_tags の作成
 6. `20261222000100_add_task_priority.sql` … タスクに優先度 priority を追加
 7. `20261223000000_grant_tags_and_tag_compat.sql` … tags・tag_compat の権限（GRANT）
+8. `20261223000100_create_clothes.sql` … 服 clothes の作成と RLS・権限
+9. `20261224000000_create_clothes_tags.sql` … 服 × 服タグ clothes_tags の作成
+10. `20261224000100_create_clothes_photos_bucket.sql` … 服の写真のバケット clothes-photos とアクセス制御
+11. `20261224000200_clothes_tags_access.sql` … clothes_tags の RLS・権限
+
+> チームの Supabase では `clothes`・`clothes_tags`・`clothes-photos` をダッシュボードで先に作ってあるため、9 は実行しない（テーブルがすでにあるのでエラーになる）。8・10・11 は何度実行してもよい書き方にしてある。
 
 実行したら `backend/.env` に `SUPABASE_URL` と `SUPABASE_PUBLISHABLE_KEY` を設定する（`backend/.env.example` 参照）。
 
@@ -37,7 +43,7 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 
 新しい場面や服の種類が増えたら、`tags` と `tag_compat` に行を足すだけで対応する。
 
-> `schedule_tags`・`task_tags` は作成済み。残りの 2 と 4 のテーブル（`clothes_tags`、`user_style_tags`、`feedback`）は、服・ユーザーのテーブルができてから作る。
+> `schedule_tags`・`task_tags`・`clothes_tags` の定義はマイグレーションにある。`user_style_tags`・`feedback` は別途作成する。
 
 ## テーブル
 
@@ -173,12 +179,64 @@ Supabase ダッシュボードの **SQL Editor** で、`supabase/migrations/` �
 - 予定・タスク・タグを削除すると、その行も削除される。
 - タグの付け外しは追加と削除で行う（更新はしない）。
 
-### 予定・タスクのアクセス制御（RLS と権限）
+### clothes（服）
+
+登録した服。写真本体は Storage の `clothes-photos` に置き、ここには保存先のパスを記録する。
+
+| カラム | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| id | bigint | ○ | 主キー（自動採番） |
+| user_id | uuid | ○ | 持ち主（`auth.users.id`）。省略するとログイン中のユーザーが入る |
+| name | text | ○ | 名前（1〜50文字） |
+| category | text | ○ | `トップス` / `ボトムス` / `アウター` / `靴` / `小物` のどれか |
+| color | text |  | カラー（30文字まで） |
+| photo_path | text | ○ | `clothes-photos` の中のパス（`<ユーザーID>/<ランダムなID>.jpg`） |
+| favorite | boolean | ○ | お気に入り。初期値 `false` |
+| created_at | timestamptz | ○ | 作成日時 |
+| updated_at | timestamptz | ○ | 更新日時。更新のたびにトリガーで自動更新 |
+
+- `category`（トップスなど）は、コーデ提案でカテゴリーごとに服を選ぶのと、天気の点数でアウターを判定するのに使う。服の種類（スーツ・ジャケットなど）は `clothes_tags` の服タグで表す。
+- ユーザーを削除すると、そのユーザーの服も削除される。
+
+### clothes_tags（服 × 服タグ）
+
+`clothes` と `tags` の対応を保存する。`clothes` 作成後に `20261224000000_create_clothes_tags.sql` を適用する。
+
+| カラム | 型 | 説明 |
+| --- | --- | --- |
+| clothes_id | bigint | 服の ID |
+| user_id | uuid | 服の持ち主。省略すると `auth.uid()` を使用 |
+| tag_id | bigint | `tags.id` |
+| tag_type | text | 常に `item` |
+| created_at | timestamptz | タグを付けた日時 |
+
+- 主キーは `(clothes_id, tag_id)`。服とタグを削除すると対応する行も削除される。
+- タグの付け外しは追加と削除で行う（更新はしない）。
+- 服は持ち主と組み合わせて参照し、タグは `item` の種類と組み合わせて参照する。
+
+### Storage：clothes-photos（服の写真）
+
+服の写真を置くバケット。`20261224000100_create_clothes_photos_bucket.sql` で作る。
+
+| 設定 | 値 |
+| --- | --- |
+| 公開 | しない（非公開）。画面には `createSignedUrls` で作った期限付きの URL を渡す |
+| 形式 | JPEG だけ（`image/jpeg`） |
+| サイズの上限 | 1MB（API は長辺 800px の JPEG を受け付けるので足りる） |
+| 保存先のパス | `<ユーザーID>/<ランダムなID>.jpg` |
+
+- `storage.objects` のポリシーで、1階層目のフォルダ名がログイン中のユーザーID と同じファイルだけ、本人が追加・読み取り・削除できる。写真は上書きしないので更新のポリシーはない。
+- 未ログインでは読み書きできない。
+- パスをユーザーID のフォルダから始めないと、ポリシーで拒否される（`new row violates row-level security policy`）。
+
+### 予定・タスク・服のアクセス制御（RLS と権限）
 
 | テーブル | ログイン中のユーザー | 未ログイン |
 | --- | --- | --- |
 | schedules・tasks | 自分の行だけ読み取り・追加・更新・削除 | 使えない |
 | schedule_tags・task_tags | 自分の行だけ読み取り・追加・削除 | 使えない |
+| clothes | 自分の行だけ読み取り・追加・更新・削除 | 使えない |
+| clothes_tags | 自分の行だけ読み取り・追加・削除 | 使えない |
 
 - 権限（`GRANT`）はマイグレーションに書いてある。Supabase の「新しいテーブルへの API アクセスを自動で付与」がオフのプロジェクトでも動く。
 - 今後テーブルを作るときも、マイグレーションに `GRANT` を書く（自動の付与に頼らない）。
